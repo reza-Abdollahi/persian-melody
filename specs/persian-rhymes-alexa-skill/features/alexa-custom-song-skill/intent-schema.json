@@ -1,0 +1,45 @@
+{
+  "intents": [
+    {
+      "name": "PlaySongIntent",
+      "slots": [
+        {
+          "name": "songTitle",
+          "type": "AMAZON.SearchQuery"
+        }
+      ]
+    },
+    {
+      "name": "AMAZON.HelpIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.CancelIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.StopIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.NavigateHomeIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.PauseIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.ResumeIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.LoopOnIntent",
+      "slots": []
+    },
+    {
+      "name": "AMAZON.LoopOffIntent",
+      "slots": []
+    }
+  ]
+}
