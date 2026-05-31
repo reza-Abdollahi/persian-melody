@@ -2,12 +2,10 @@
  * @fileoverview Error Handler
  */
 
-const { ErrorHandler: AskErrorHandler } = require("ask-sdk-core");
-
 /**
  * Handles any errors that occur during request processing
  */
-class ErrorHandler extends AskErrorHandler {
+class ErrorHandler {
   /**
    * Checks if this handler can handle the request
    * Always returns true as a catch-all

@@ -2,12 +2,10 @@
  * @fileoverview Help Intent Handler
  */
 
-const { RequestHandler } = require("ask-sdk-core");
-
 /**
  * Handles AMAZON.HelpIntent
  */
-class HelpIntentHandler extends RequestHandler {
+class HelpIntentHandler {
   /**
    * Checks if this handler can handle the request
    *

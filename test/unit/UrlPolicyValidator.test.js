@@ -2,7 +2,7 @@
  * @fileoverview Unit tests for UrlPolicyValidator
  */
 
-const UrlPolicyValidator = require("../../../src/validators/UrlPolicyValidator");
+const UrlPolicyValidator = require("../../src/validators/UrlPolicyValidator");
 
 describe("UrlPolicyValidator", () => {
   let validator;
@@ -41,7 +41,7 @@ describe("UrlPolicyValidator", () => {
       const result = validator.validate("https://example.com/song.wav");
 
       expect(result.isValid).toBe(false);
-      expect(result.errors).toContain(
+      expect(result.errors).toContainEqual(
         expect.stringContaining("File extension not allowed"),
       );
     });

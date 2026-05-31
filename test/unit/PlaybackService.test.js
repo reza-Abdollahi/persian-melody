@@ -2,9 +2,9 @@
  * @fileoverview Unit tests for PlaybackService
  */
 
-const PlaybackService = require("../../../src/services/PlaybackService");
-const UrlPolicyValidator = require("../../../src/validators/UrlPolicyValidator");
-const SongCatalogEntry = require("../../../src/models/SongCatalogEntry");
+const PlaybackService = require("../../src/services/PlaybackService");
+const UrlPolicyValidator = require("../../src/validators/UrlPolicyValidator");
+const SongCatalogEntry = require("../../src/models/SongCatalogEntry");
 
 describe("PlaybackService", () => {
   let service;
@@ -79,12 +79,11 @@ describe("PlaybackService", () => {
     });
 
     it("should throw error for missing song ID", () => {
-      const song = new SongCatalogEntry({
+      const song = {
         id: "", // Empty ID
         title: "Test Song",
         audioUrl: "https://example.com/song.mp3",
-        isActive: true,
-      });
+      };
 
       expect(() => {
         service.buildPlayDirective({ song });

@@ -2,12 +2,10 @@
  * @fileoverview Session Ended Request Handler
  */
 
-const { RequestHandler } = require("ask-sdk-core");
-
 /**
  * Handles SessionEndedRequest
  */
-class SessionEndedRequestHandler extends RequestHandler {
+class SessionEndedRequestHandler {
   /**
    * Checks if this handler can handle the request
    *

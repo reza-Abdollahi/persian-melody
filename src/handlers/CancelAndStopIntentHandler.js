@@ -2,12 +2,10 @@
  * @fileoverview Cancel and Stop Intent Handler
  */
 
-const { RequestHandler } = require("ask-sdk-core");
-
 /**
  * Handles AMAZON.CancelIntent and AMAZON.StopIntent
  */
-class CancelAndStopIntentHandler extends RequestHandler {
+class CancelAndStopIntentHandler {
   /**
    * Checks if this handler can handle the request
    *

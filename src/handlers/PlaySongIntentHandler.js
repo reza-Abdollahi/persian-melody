@@ -2,15 +2,13 @@
  * @fileoverview Play Song Intent Handler
  */
 
-const { RequestHandler } = require("ask-sdk-core");
-
 /**
  * Handles PlaySongIntent requests
  *
  * AIDEV-NOTE: Implements main request flow from technical spec section 4.2.
  * Captures slot, resolves catalog, and builds response or directive.
  */
-class PlaySongIntentHandler extends RequestHandler {
+class PlaySongIntentHandler {
   /**
    * Creates a new PlaySongIntentHandler
    *
@@ -21,7 +19,6 @@ class PlaySongIntentHandler extends RequestHandler {
    * @param {Telemetry} options.telemetry - Telemetry instance
    */
   constructor(options = {}) {
-    super();
     this.catalogResolver = options.catalogResolver;
     this.playbackService = options.playbackService;
     this.responseBuilder = options.responseBuilder;

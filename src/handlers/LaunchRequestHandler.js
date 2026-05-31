@@ -2,12 +2,10 @@
  * @fileoverview Launch Request Handler
  */
 
-const { RequestHandler } = require("ask-sdk-core");
-
 /**
  * Handles LaunchRequest - when skill is invoked without specific intent
  */
-class LaunchRequestHandler extends RequestHandler {
+class LaunchRequestHandler {
   /**
    * Checks if this handler can handle the request
    *

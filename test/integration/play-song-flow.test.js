@@ -2,13 +2,13 @@
  * @fileoverview Integration test for play-song-flow
  */
 
-const PlaySongIntentHandler = require("../../../src/handlers/PlaySongIntentHandler");
-const CatalogResolver = require("../../../src/services/CatalogResolver");
-const PlaybackService = require("../../../src/services/PlaybackService");
-const ResponseBuilder = require("../../../src/services/ResponseBuilder");
-const Telemetry = require("../../../src/telemetry/Telemetry");
-const UrlPolicyValidator = require("../../../src/validators/UrlPolicyValidator");
-const SongCatalogEntry = require("../../../src/models/SongCatalogEntry");
+const PlaySongIntentHandler = require("../../src/handlers/PlaySongIntentHandler");
+const CatalogResolver = require("../../src/services/CatalogResolver");
+const PlaybackService = require("../../src/services/PlaybackService");
+const ResponseBuilder = require("../../src/services/ResponseBuilder");
+const Telemetry = require("../../src/telemetry/Telemetry");
+const UrlPolicyValidator = require("../../src/validators/UrlPolicyValidator");
+const SongCatalogEntry = require("../../src/models/SongCatalogEntry");
 
 describe("Play Song Flow Integration", () => {
   let handler;

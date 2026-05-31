@@ -2,12 +2,10 @@
  * @fileoverview Playback Controller Handlers
  */
 
-const { RequestHandler } = require("ask-sdk-core");
-
 /**
  * Handles AudioPlayer.PlaybackStarted event
  */
-class PlaybackStartedHandler extends RequestHandler {
+class PlaybackStartedHandler {
   /**
    * Checks if this handler can handle the request
    *
@@ -37,7 +35,7 @@ class PlaybackStartedHandler extends RequestHandler {
 /**
  * Handles AudioPlayer.PlaybackFinished event
  */
-class PlaybackFinishedHandler extends RequestHandler {
+class PlaybackFinishedHandler {
   /**
    * Checks if this handler can handle the request
    *
@@ -67,7 +65,7 @@ class PlaybackFinishedHandler extends RequestHandler {
 /**
  * Handles AudioPlayer.PlaybackFailed event
  */
-class PlaybackFailedHandler extends RequestHandler {
+class PlaybackFailedHandler {
   /**
    * Checks if this handler can handle the request
    *
@@ -97,7 +95,7 @@ class PlaybackFailedHandler extends RequestHandler {
 /**
  * Handles AudioPlayer.PlaybackStopped event
  */
-class PlaybackStoppedHandler extends RequestHandler {
+class PlaybackStoppedHandler {
   /**
    * Checks if this handler can handle the request
    *

@@ -2,8 +2,8 @@
  * @fileoverview Unit tests for CatalogResolver
  */
 
-const CatalogResolver = require("../../../src/services/CatalogResolver");
-const SongCatalogEntry = require("../../../src/models/SongCatalogEntry");
+const CatalogResolver = require("../../src/services/CatalogResolver");
+const SongCatalogEntry = require("../../src/models/SongCatalogEntry");
 
 describe("CatalogResolver", () => {
   let resolver;
