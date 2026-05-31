@@ -43,7 +43,7 @@ const {
  *
  * AIDEV-NOTE: Main skill initialization. Wires all components together.
  *
- * @returns {Object} Configured Alexa skill
+ * @returns {Function} Configured Alexa Lambda handler
  */
 function createSkill() {
   // Load configuration
@@ -88,7 +88,10 @@ function createSkill() {
 
   const launchHandler = new LaunchRequestHandler();
   const helpHandler = new HelpIntentHandler();
-  const cancelStopHandler = new CancelAndStopIntentHandler();
+  const cancelStopHandler = new CancelAndStopIntentHandler({
+    catalogProvider,
+    playbackService,
+  });
   const sessionEndedHandler = new SessionEndedRequestHandler();
   const errorHandler = new ErrorHandler();
 
@@ -111,8 +114,7 @@ function createSkill() {
       playbackStoppedHandler,
     )
     .addErrorHandlers(errorHandler)
-    .withAutoCreateTable(true)
-    .build();
+    .lambda();
 
   return skill;
 }
@@ -120,27 +122,8 @@ function createSkill() {
 // Create the skill when module loads
 const skill = createSkill();
 
-/**
- * Lambda handler for AWS Lambda invocation
- *
- * @param {Object} event - Lambda event
- * @param {Object} context - Lambda context
- * @returns {Promise<Object>} Lambda response
- */
-async function handler(event, context) {
-  console.log(`REQUEST: ${JSON.stringify(event)}`);
-  try {
-    const response = await skill.invoke(event, context);
-    console.log(`RESPONSE: ${JSON.stringify(response)}`);
-    return response;
-  } catch (error) {
-    console.error("SKILL ERROR:", error);
-    throw error;
-  }
-}
-
 // Export for Lambda
-module.exports = { handler };
+module.exports.handler = skill;
 
 // Export skill for testing
 module.exports.skill = skill;

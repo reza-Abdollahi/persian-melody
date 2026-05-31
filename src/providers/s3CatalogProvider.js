@@ -56,13 +56,14 @@ class S3CatalogProvider {
 
       const data = await this.s3.getObject(params).promise();
       const catalogData = JSON.parse(data.Body.toString());
+      const rawEntries = this.extractEntries(catalogData);
 
-      if (!Array.isArray(catalogData)) {
-        throw new Error("Catalog in S3 must be an array of entries");
+      if (!Array.isArray(rawEntries)) {
+        throw new Error("Catalog in S3 must be an array or an object with a songs array");
       }
 
       // Convert raw data to SongCatalogEntry instances
-      const catalog = catalogData
+      const catalog = rawEntries
         .map((entry) => {
           try {
             return new SongCatalogEntry(entry);
@@ -103,7 +104,27 @@ class S3CatalogProvider {
       return catalog;
     }
 
-    return catalog.filter((entry) => entry.locale === locale);
+    const filtered = catalog.filter((entry) => entry.locale === locale);
+    return filtered.length > 0 ? filtered : catalog;
+  }
+
+  /**
+   * Extracts catalog entries from accepted payload shapes
+   *
+   * @param {Object|Object[]} payload - Parsed catalog payload
+   * @returns {Object[]|null} Raw song entries
+   * @private
+   */
+  extractEntries(payload) {
+    if (Array.isArray(payload)) {
+      return payload;
+    }
+
+    if (payload && Array.isArray(payload.songs)) {
+      return payload.songs;
+    }
+
+    return null;
   }
 
   /**

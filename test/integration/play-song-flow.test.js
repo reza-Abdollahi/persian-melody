@@ -110,12 +110,11 @@ describe("Play Song Flow Integration", () => {
 
       // Verify response structure
       expect(response).toBeDefined();
-      expect(response.response).toBeDefined();
-      expect(response.response.directives).toBeDefined();
-      expect(response.response.directives.length).toBeGreaterThan(0);
+      expect(response.directives).toBeDefined();
+      expect(response.directives.length).toBeGreaterThan(0);
 
       // Verify directive is AudioPlayer.Play
-      const directive = response.response.directives[0];
+      const directive = response.directives[0];
       expect(directive.type).toBe("AudioPlayer.Play");
       expect(directive.audioItem.stream.url).toBe(
         "https://cdn.example.com/audio/sleep-time.m4a",
@@ -143,11 +142,10 @@ describe("Play Song Flow Integration", () => {
 
       // Verify response structure (no directive)
       expect(response).toBeDefined();
-      expect(response.response).toBeDefined();
-      expect(response.response.directives || []).toEqual([]);
+      expect(response.directives || []).toEqual([]);
 
       // Verify reprompt is included for not-found
-      expect(response.response.reprompt).toBeDefined();
+      expect(response.reprompt).toBeDefined();
 
       // Verify telemetry
       expect(telemetry.logger.info).toHaveBeenCalledWith(
@@ -174,8 +172,7 @@ describe("Play Song Flow Integration", () => {
 
       // Verify error response
       expect(response).toBeDefined();
-      expect(response.response).toBeDefined();
-      expect(response.response.directives || []).toEqual([]);
+      expect(response.directives || []).toEqual([]);
 
       // Verify telemetry error was logged
       expect(telemetry.logger.error).toHaveBeenCalled();
@@ -190,8 +187,8 @@ describe("Play Song Flow Integration", () => {
 
       const response = await handler.handle(mockHandlerInput);
 
-      expect(response.response.directives[0].type).toBe("AudioPlayer.Play");
-      expect(response.response.directives[0].audioItem.stream.url).toContain(
+      expect(response.directives[0].type).toBe("AudioPlayer.Play");
+      expect(response.directives[0].audioItem.stream.url).toContain(
         "sleep-time",
       );
     });
@@ -205,8 +202,8 @@ describe("Play Song Flow Integration", () => {
 
       const response = await handler.handle(mockHandlerInput);
 
-      expect(response.response.directives[0].type).toBe("AudioPlayer.Play");
-      expect(response.response.directives[0].audioItem.stream.url).toContain(
+      expect(response.directives[0].type).toBe("AudioPlayer.Play");
+      expect(response.directives[0].audioItem.stream.url).toContain(
         "sleep-time",
       );
     });
@@ -220,8 +217,8 @@ describe("Play Song Flow Integration", () => {
 
       const response = await handler.handle(mockHandlerInput);
 
-      expect(response.response.directives[0].type).toBe("AudioPlayer.Play");
-      expect(response.response.directives[0].audioItem.stream.url).toContain(
+      expect(response.directives[0].type).toBe("AudioPlayer.Play");
+      expect(response.directives[0].audioItem.stream.url).toContain(
         "sleep-time",
       );
     });
@@ -248,7 +245,7 @@ describe("Play Song Flow Integration", () => {
       const response = await handler.handle(mockHandlerInput);
 
       // Should fail and return error response
-      expect(response.response.directives || []).toEqual([]);
+      expect(response.directives || []).toEqual([]);
     });
   });
 
@@ -286,7 +283,7 @@ describe("Play Song Flow Integration", () => {
 
       const response = await handler.handle(mockHandlerInput);
 
-      expect(response.response.directives[0].type).toBe("AudioPlayer.Play");
+      expect(response.directives[0].type).toBe("AudioPlayer.Play");
     });
 
     it("should handle English locale (en-US) requests", async () => {
@@ -297,7 +294,7 @@ describe("Play Song Flow Integration", () => {
 
       const response = await handler.handle(mockHandlerInput);
 
-      expect(response.response.directives[0].type).toBe("AudioPlayer.Play");
+      expect(response.directives[0].type).toBe("AudioPlayer.Play");
     });
   });
 });

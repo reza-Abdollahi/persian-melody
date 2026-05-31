@@ -27,7 +27,8 @@ class SongCatalogEntry {
     this.title = data.title;
     this.aliases = Array.isArray(data.aliases) ? data.aliases : [];
     this.audioUrl = data.audioUrl;
-    this.isActive = Boolean(data.isActive);
+    // Treat songs as active by default unless explicitly disabled.
+    this.isActive = data.isActive !== false;
     this.locale = data.locale || "en-US";
   }
 

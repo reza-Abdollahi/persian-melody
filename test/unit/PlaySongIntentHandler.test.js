@@ -88,7 +88,7 @@ describe("PlaySongIntentHandler", () => {
       const response = await handler.handle(mockHandlerInput);
 
       expect(response).toBeDefined();
-      expect(response.response.reprompt).toBeDefined();
+      expect(response.reprompt).toBeDefined();
     });
 
     it("should emit song_not_found telemetry when song is not in catalog", async () => {

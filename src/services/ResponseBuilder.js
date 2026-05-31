@@ -64,17 +64,15 @@ class ResponseBuilder {
       options.songTitle || "the song",
     );
 
+    // Return ASK SDK response shape (not full top-level envelope).
+    // NOTE: shouldEndSession must be OMITTED when an AudioPlayer directive is
+    // present — Alexa rejects responses that include it alongside AudioPlayer.
     return {
-      version: "1.0",
-      sessionAttributes: {},
-      response: {
-        outputSpeech: {
-          type: "PlainText",
-          text: speechText,
-        },
-        directives: [options.directive],
-        shouldEndSession: true,
+      outputSpeech: {
+        type: "PlainText",
+        text: speechText,
       },
+      directives: [options.directive],
     };
   }
 
@@ -91,22 +89,19 @@ class ResponseBuilder {
     const songName = options.requestedTitle || "that song";
     const speechText = strings.notFoundSpeech.replace("{songName}", songName);
 
+    // Return ASK SDK response shape (not full top-level envelope).
     return {
-      version: "1.0",
-      sessionAttributes: {},
-      response: {
+      outputSpeech: {
+        type: "PlainText",
+        text: speechText,
+      },
+      reprompt: {
         outputSpeech: {
           type: "PlainText",
-          text: speechText,
+          text: strings.notFoundReprompt,
         },
-        reprompt: {
-          outputSpeech: {
-            type: "PlainText",
-            text: strings.notFoundReprompt,
-          },
-        },
-        shouldEndSession: false,
       },
+      shouldEndSession: false,
     };
   }
 
@@ -120,22 +115,19 @@ class ResponseBuilder {
   buildErrorResponse(options = {}) {
     const strings = this.getLocaleStrings(options.locale);
 
+    // Return ASK SDK response shape (not full top-level envelope).
     return {
-      version: "1.0",
-      sessionAttributes: {},
-      response: {
+      outputSpeech: {
+        type: "PlainText",
+        text: strings.errorSpeech,
+      },
+      reprompt: {
         outputSpeech: {
           type: "PlainText",
-          text: strings.errorSpeech,
+          text: strings.notFoundReprompt,
         },
-        reprompt: {
-          outputSpeech: {
-            type: "PlainText",
-            text: strings.notFoundReprompt,
-          },
-        },
-        shouldEndSession: false,
       },
+      shouldEndSession: false,
     };
   }
 
