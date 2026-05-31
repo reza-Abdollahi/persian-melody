@@ -1,0 +1,29 @@
+{
+  "name": "persian-rhymes-alexa-skill",
+  "version": "1.0.0",
+  "description": "Alexa skill for playing Persian rhymes and lullabies from configured remote catalog",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "jest",
+    "test:unit": "jest test/unit",
+    "test:integration": "jest test/integration",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src test",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "ask-sdk-core": "^2.12.0",
+    "ask-sdk-model": "^1.43.0",
+    "axios": "^1.6.0",
+    "aws-sdk": "^2.1500.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "eslint": "^8.50.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-plugin-import": "^2.28.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
