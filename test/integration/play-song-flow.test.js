@@ -9,6 +9,9 @@ const ResponseBuilder = require("../../src/services/ResponseBuilder");
 const Telemetry = require("../../src/telemetry/Telemetry");
 const UrlPolicyValidator = require("../../src/validators/UrlPolicyValidator");
 const SongCatalogEntry = require("../../src/models/SongCatalogEntry");
+const {
+  PlaybackNearlyFinishedHandler,
+} = require("../../src/handlers/PlaybackControllerHandlers");
 
 describe("Play Song Flow Integration", () => {
   let handler;
@@ -295,6 +298,46 @@ describe("Play Song Flow Integration", () => {
       const response = await handler.handle(mockHandlerInput);
 
       expect(response.directives[0].type).toBe("AudioPlayer.Play");
+    });
+  });
+
+  describe("Loop-enabled playback produces re-enqueue on NearlyFinished", () => {
+    it("should enqueue same song with expectedPreviousToken", async () => {
+      const nearlyFinishedHandler = new PlaybackNearlyFinishedHandler({
+        catalogProvider: mockProvider,
+        playbackService,
+        telemetry,
+      });
+
+      const token = playbackService.buildPlaybackToken("lullaby-001", {
+        loop: true,
+      });
+
+      const directives = [];
+      const handlerInput = {
+        requestEnvelope: {
+          request: {
+            type: "AudioPlayer.PlaybackNearlyFinished",
+            token,
+          },
+        },
+        responseBuilder: {
+          addDirective: jest.fn((directive) => {
+            directives.push(directive);
+            return handlerInput.responseBuilder;
+          }),
+          getResponse: jest.fn(() => ({ directives })),
+        },
+      };
+
+      const response = await nearlyFinishedHandler.handle(handlerInput);
+
+      expect(response.directives).toHaveLength(1);
+      expect(response.directives[0].type).toBe("AudioPlayer.Play");
+      expect(response.directives[0].playBehavior).toBe("ENQUEUE");
+      expect(response.directives[0].audioItem.stream.expectedPreviousToken).toBe(
+        token,
+      );
     });
   });
 });

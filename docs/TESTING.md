@@ -25,10 +25,12 @@ PASS  test/unit/UrlPolicyValidator.test.js
 PASS  test/unit/CatalogResolver.test.js
 PASS  test/unit/PlaybackService.test.js
 PASS  test/unit/PlaySongIntentHandler.test.js
+PASS  test/unit/LoopIntentHandler.test.js
+PASS  test/unit/PlaybackControllerHandlers.test.js
 PASS  test/integration/play-song-flow.test.js
 
-Test Suites: 5 passed, 5 total
-Tests:       35 passed, 35 total
+Test Suites: 7 passed, 7 total
+Tests:       62 passed, 62 total
 ```
 
 ### Run Specific Test Suite
@@ -522,7 +524,87 @@ jobs:
       - uses: codecov/codecov-action@v3
 ```
 
+## Loop Mode Verification
+
+Loop mode involves multiple Lambda invocations coordinated with Alexa's AudioPlayer lifecycle. This section describes what to verify and what Lambda logs to expect when testing loop behavior.
+
+### How Loop Mode Works
+
+Loop does **not** replay audio locally on the Alexa device without calling Lambda. The sequence for each loop cycle is:
+
+1. User says "loop on" → Lambda handles `AMAZON.LoopOnIntent`
+2. Lambda re-issues the current stream with an updated token encoding `{ loop: true }`
+3. Song plays normally (audio streams from S3/CDN, not through Lambda)
+4. Near end of track → Alexa sends `AudioPlayer.PlaybackNearlyFinished` to Lambda
+5. Lambda enqueues the same song again with `ENQUEUE` + `expectedPreviousToken`
+6. Next copy starts seamlessly after the current track ends
+7. Repeat from step 4 until user says "loop off" or "stop"
+
+### Expected Lambda Invocations
+
+| User Action / Event             | Lambda Invocation        | Response Directive                        |
+| ------------------------------- | ------------------------ | ----------------------------------------- |
+| "play [song]"                   | `PlaySongIntent`         | `AudioPlayer.Play` (`REPLACE_ALL`)        |
+| "loop on"                       | `AMAZON.LoopOnIntent`    | `AudioPlayer.Play` (`REPLACE_ALL`, same offset, loop token) |
+| `AudioPlayer.PlaybackNearlyFinished` | System event        | `AudioPlayer.Play` (`ENQUEUE`, offset 0)  |
+| "loop off"                      | `AMAZON.LoopOffIntent`   | `AudioPlayer.Play` (`REPLACE_ALL`, same offset, no-loop token) |
+| `AudioPlayer.PlaybackNearlyFinished` (after loop off) | System event | Empty response (no directive) |
+| "stop"                          | `AMAZON.StopIntent`      | `AudioPlayer.Stop`                        |
+
+### Running Loop Tests
+
+```bash
+# All loop-related tests
+npm test -- test/unit/LoopIntentHandler.test.js test/unit/PlaybackControllerHandlers.test.js test/integration/play-song-flow.test.js
+
+# Loop intent handler only
+npm test -- test/unit/LoopIntentHandler.test.js
+
+# PlaybackNearlyFinished handler only
+npm test -- test/unit/PlaybackControllerHandlers.test.js
+
+# Full primary validation (as used during feature development)
+npm test -- test/unit/PlaybackService.test.js test/unit/LoopIntentHandler.test.js test/unit/PlaybackControllerHandlers.test.js test/integration/play-song-flow.test.js
+```
+
+### What to Look For in Logs
+
+When loop mode is active, CloudWatch logs should show:
+
+```
+# On LoopOnIntent:
+Playback started for token: <base64-token-with-loop-true>
+
+# On PlaybackNearlyFinished (loop enabled):
+# No log line — handler returns ENQUEUE directive silently
+
+# On PlaybackNearlyFinished (loop disabled or song not found):
+# Handler returns empty response — no directive emitted
+```
+
+### Verifying Playback Token State
+
+The playback token is a base64-encoded JSON payload. To decode a token in Node.js:
+
+```javascript
+const token = "eyJwcmVmaXgiOiJwZXJzaWFuLW1lbG9keSIsInNvbmdJZCI6ImxhbGxhYnktMDAxIiwibG9vcCI6dHJ1ZX0=";
+const decoded = JSON.parse(Buffer.from(token, "base64").toString("utf8"));
+// { prefix: "persian-melody", songId: "lullaby-001", loop: true }
+```
+
+Legacy tokens (from streams started before the token format upgrade) use the `prefix:songId` format and are still supported via fallback parsing.
+
+### Common Loop Issues
+
+| Symptom | Likely Cause | Check |
+| ------- | ------------ | ----- |
+| Song stops after first play despite "loop on" | `PlaybackNearlyFinished` not reaching Lambda | Verify handler is registered in `src/index.js` |
+| Loop continues after "loop off" | Stale ENQUEUE directive already queued | `LoopOffIntent` reissues REPLACE_ALL; next NearlyFinished should see `loop: false` |
+| "Nothing is playing" when loop on | No `AudioPlayer.token` in context | Alexa only sends token when audio is active |
+| Token parse returns songId null | Unknown token format | Check token was built by current `PlaybackService.buildPlaybackToken()` |
+
 ## Best Practices
+
 
 1. **Test Behavior, Not Implementation**: Test what the code does, not how it does it
 2. **Keep Tests Focused**: One test per behavior

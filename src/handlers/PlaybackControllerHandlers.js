@@ -126,9 +126,93 @@ class PlaybackStoppedHandler {
   }
 }
 
+/**
+ * Handles AudioPlayer.PlaybackNearlyFinished event
+ */
+class PlaybackNearlyFinishedHandler {
+  /**
+   * Creates a new PlaybackNearlyFinishedHandler
+   *
+   * @param {Object} options - Dependencies
+   * @param {Object} options.catalogProvider - Catalog provider
+   * @param {Object} options.playbackService - Playback service
+   * @param {Object} options.telemetry - Telemetry logger
+   */
+  constructor(options = {}) {
+    this.catalogProvider = options.catalogProvider;
+    this.playbackService = options.playbackService;
+    this.telemetry = options.telemetry;
+  }
+
+  /**
+   * Checks if this handler can handle the request
+   *
+   * @param {Object} handlerInput - Alexa handler input
+   * @returns {boolean} True if request is PlaybackNearlyFinished
+   */
+  canHandle(handlerInput) {
+    return (
+      handlerInput.requestEnvelope.request.type ===
+      "AudioPlayer.PlaybackNearlyFinished"
+    );
+  }
+
+  /**
+   * Enqueues next playback copy while current stream is still active
+   *
+   * @param {Object} handlerInput - Alexa handler input
+   * @returns {Object} Response
+   */
+  async handle(handlerInput) {
+    const request = handlerInput.requestEnvelope.request;
+    const token = request.token;
+
+    if (!token || !this.playbackService || !this.catalogProvider) {
+      return handlerInput.responseBuilder.getResponse();
+    }
+
+    const { songId, loop } = this.playbackService.parsePlaybackToken(token);
+    if (!songId || !loop) {
+      return handlerInput.responseBuilder.getResponse();
+    }
+
+    try {
+      const catalog = await this.catalogProvider.getCatalog();
+      const song = Array.isArray(catalog)
+        ? catalog.find((entry) => entry && entry.id === songId && entry.isActive)
+        : null;
+
+      if (!song) {
+        if (this.telemetry) {
+          this.telemetry.logError("Loop requeue: song not found", null, {
+            songId,
+          });
+        }
+        return handlerInput.responseBuilder.getResponse();
+      }
+
+      const directive = this.playbackService.buildPlayDirective({
+        song,
+        offset: 0,
+        loop: true,
+        playBehavior: "ENQUEUE",
+        expectedPreviousToken: token,
+      });
+
+      return handlerInput.responseBuilder.addDirective(directive).getResponse();
+    } catch (err) {
+      if (this.telemetry) {
+        this.telemetry.logError("Loop requeue error", err, { songId });
+      }
+      return handlerInput.responseBuilder.getResponse();
+    }
+  }
+}
+
 module.exports = {
   PlaybackStartedHandler,
   PlaybackFinishedHandler,
   PlaybackFailedHandler,
   PlaybackStoppedHandler,
+  PlaybackNearlyFinishedHandler,
 };

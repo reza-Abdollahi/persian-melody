@@ -37,11 +37,49 @@ describe("PlaybackService", () => {
 
       expect(directive.type).toBe("AudioPlayer.Play");
       expect(directive.playBehavior).toBe("REPLACE_ALL");
-      expect(directive.audioItem.stream.token).toBe("test-skill:song-001");
+      expect(service.parsePlaybackToken(directive.audioItem.stream.token)).toEqual({
+        songId: "song-001",
+        loop: false,
+      });
+      expect(directive.audioItem.stream.expectedPreviousToken).toBeUndefined();
       expect(directive.audioItem.stream.url).toBe(
         "https://example.com/song.mp3",
       );
       expect(directive.audioItem.stream.offsetInMilliseconds).toBe(0);
+    });
+
+    it("should build enqueue directive with expected previous token", () => {
+      const song = new SongCatalogEntry({
+        id: "song-001",
+        title: "Test Song",
+        audioUrl: "https://example.com/song.mp3",
+        isActive: true,
+      });
+
+      const directive = service.buildPlayDirective({
+        song,
+        playBehavior: "ENQUEUE",
+        expectedPreviousToken: "some-token",
+      });
+
+      expect(directive.playBehavior).toBe("ENQUEUE");
+      expect(directive.audioItem.stream.expectedPreviousToken).toBe("some-token");
+    });
+
+    it("should embed loop state in token when building directive", () => {
+      const song = new SongCatalogEntry({
+        id: "song-001",
+        title: "Test Song",
+        audioUrl: "https://example.com/song.mp3",
+        isActive: true,
+      });
+
+      const directive = service.buildPlayDirective({ song, loop: true });
+
+      expect(service.parsePlaybackToken(directive.audioItem.stream.token)).toEqual({
+        songId: "song-001",
+        loop: true,
+      });
     });
 
     it("should set offset when provided", () => {
@@ -92,18 +130,52 @@ describe("PlaybackService", () => {
   });
 
   describe("buildPlaybackToken", () => {
-    it("should generate token with prefix and song ID", () => {
-      const token = service.buildPlaybackToken("song-123");
+    it("should build token with loop state", () => {
+      const token = service.buildPlaybackToken("song-123", { loop: true });
 
-      expect(token).toBe("test-skill:song-123");
+      expect(service.parsePlaybackToken(token)).toEqual({
+        songId: "song-123",
+        loop: true,
+      });
+    });
+
+    it("should build token without loop state", () => {
+      const tokenWithDefaultLoop = service.buildPlaybackToken("song-123");
+      const tokenWithExplicitFalse = service.buildPlaybackToken("song-123", {
+        loop: false,
+      });
+
+      expect(service.parsePlaybackToken(tokenWithDefaultLoop)).toEqual({
+        songId: "song-123",
+        loop: false,
+      });
+      expect(service.parsePlaybackToken(tokenWithExplicitFalse)).toEqual({
+        songId: "song-123",
+        loop: false,
+      });
+    });
+  });
+
+  describe("parsePlaybackToken", () => {
+    it("should parse legacy colon-delimited token", () => {
+      expect(service.parsePlaybackToken("persian-melody:song-456")).toEqual({
+        songId: "song-456",
+        loop: false,
+      });
     });
   });
 
   describe("extractSongIdFromToken", () => {
-    it("should extract song ID from valid token", () => {
-      const songId = service.extractSongIdFromToken("test-skill:song-001");
+    it("should extract song ID from legacy and structured tokens", () => {
+      const songIdFromLegacy = service.extractSongIdFromToken(
+        "test-skill:song-001",
+      );
+      const songIdFromStructured = service.extractSongIdFromToken(
+        service.buildPlaybackToken("song-999", { loop: true }),
+      );
 
-      expect(songId).toBe("song-001");
+      expect(songIdFromLegacy).toBe("song-001");
+      expect(songIdFromStructured).toBe("song-999");
     });
 
     it("should return null for invalid token", () => {
@@ -112,12 +184,5 @@ describe("PlaybackService", () => {
       expect(service.extractSongIdFromToken("")).toBeNull();
     });
 
-    it("should handle tokens with multiple colons", () => {
-      const songId = service.extractSongIdFromToken(
-        "test:skill:song-001:extra",
-      );
-
-      expect(songId).toBe("skill");
-    });
   });
 });

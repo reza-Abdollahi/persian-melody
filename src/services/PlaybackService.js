@@ -33,7 +33,13 @@ class PlaybackService {
    * @throws {Error} if URL fails validation
    */
   buildPlayDirective(options = {}) {
-    const { song, offset = 0 } = options;
+    const {
+      song,
+      offset = 0,
+      loop = false,
+      playBehavior = "REPLACE_ALL",
+      expectedPreviousToken,
+    } = options;
 
     if (!song || !song.audioUrl || !song.id) {
       throw new Error("Song must have audioUrl and id");
@@ -56,19 +62,55 @@ class PlaybackService {
       throw new Error(errorMsg);
     }
 
-    // Build token from prefix and song ID
-    const token = `${this.tokenPrefix}:${song.id}`;
+    const token = this.buildPlaybackToken(song.id, { loop });
+    const stream = {
+      token,
+      url: song.audioUrl,
+      offsetInMilliseconds: parseInt(offset, 10) || 0,
+    };
+
+    if (expectedPreviousToken) {
+      stream.expectedPreviousToken = expectedPreviousToken;
+    }
 
     return {
       type: "AudioPlayer.Play",
-      playBehavior: "REPLACE_ALL",
+      playBehavior,
       audioItem: {
-        stream: {
-          token,
-          url: song.audioUrl,
-          offsetInMilliseconds: parseInt(offset, 10) || 0,
-        },
+        stream,
       },
+    };
+  }
+
+  /**
+   * Parses playback token into structured metadata.
+   * Supports both new base64 JSON token and legacy prefix:songId format.
+   *
+   * @param {string} token - Playback token
+   * @returns {{songId: string|null, loop: boolean}} Parsed token data
+   */
+  parsePlaybackToken(token) {
+    if (!token || typeof token !== "string") {
+      return { songId: null, loop: false };
+    }
+
+    try {
+      const decoded = Buffer.from(token, "base64").toString("utf8");
+      const parsed = JSON.parse(decoded);
+      if (parsed && parsed.songId) {
+        return {
+          songId: parsed.songId,
+          loop: !!parsed.loop,
+        };
+      }
+    } catch (error) {
+      // Fall back to legacy token parsing when base64 JSON parse fails.
+    }
+
+    const parts = token.split(":");
+    return {
+      songId: parts[1] || null,
+      loop: false,
     };
   }
 
@@ -79,27 +121,25 @@ class PlaybackService {
    * @returns {string|null} Song ID or null if invalid format
    */
   extractSongIdFromToken(token) {
-    if (!token || typeof token !== "string") {
-      return null;
-    }
-
-    const parts = token.split(":");
-    if (parts.length >= 2) {
-      // Token format: prefix:songId[:extraParts]
-      return parts[1];
-    }
-
-    return null;
+    return this.parsePlaybackToken(token).songId;
   }
 
   /**
    * Builds a playback token for a song
    *
    * @param {string} songId - Song ID
-   * @returns {string} Formatted playback token
+   * @param {Object} meta - Optional playback metadata
+   * @param {boolean} meta.loop - Whether playback should loop
+   * @returns {string} Encoded playback token
    */
-  buildPlaybackToken(songId) {
-    return `${this.tokenPrefix}:${songId}`;
+  buildPlaybackToken(songId, meta = {}) {
+    const payload = {
+      prefix: this.tokenPrefix,
+      songId,
+      loop: !!meta.loop,
+    };
+
+    return Buffer.from(JSON.stringify(payload)).toString("base64");
   }
 }
 

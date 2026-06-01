@@ -98,16 +98,16 @@ cat > catalog.json << 'EOF'
 {
   "songs": [
     {
-      "id": "test-song-001",
-      "title": "Sleep Time",
-      "titleFa": "وقت خواب",
-      "artist": "Test Artist",
-      "audioUrl": "https://filesamples.com/samples/audio/mp3/sample1.mp3",
+      "id": "song-001",
+      "title": "sparrow lullaby",
+      "titleFa": "گنجشک لالا",
+      "artist": "Kids Music",
+      "audioUrl": "https://atalmataltootooleh.com/wp-content/uploads/audio/Gonjeshk_LaLa.mp3",
       "durationMs": 30000,
       "locale": "fa-IR"
     },
     {
-      "id": "test-song-002",
+      "id": "song-002",
       "title": "Happy Morning",
       "titleFa": "صبح شاد",
       "artist": "Test Artist",

@@ -28,6 +28,7 @@ const Telemetry = require("./telemetry/Telemetry");
 const PlaySongIntentHandler = require("./handlers/PlaySongIntentHandler");
 const LaunchRequestHandler = require("./handlers/LaunchRequestHandler");
 const HelpIntentHandler = require("./handlers/HelpIntentHandler");
+const LoopIntentHandler = require("./handlers/LoopIntentHandler");
 const CancelAndStopIntentHandler = require("./handlers/CancelAndStopIntentHandler");
 const SessionEndedRequestHandler = require("./handlers/SessionEndedRequestHandler");
 const ErrorHandler = require("./handlers/ErrorHandler");
@@ -36,6 +37,7 @@ const {
   PlaybackFinishedHandler,
   PlaybackFailedHandler,
   PlaybackStoppedHandler,
+  PlaybackNearlyFinishedHandler,
 } = require("./handlers/PlaybackControllerHandlers");
 
 /**
@@ -88,6 +90,10 @@ function createSkill() {
 
   const launchHandler = new LaunchRequestHandler();
   const helpHandler = new HelpIntentHandler();
+  const loopHandler = new LoopIntentHandler({
+    catalogProvider,
+    playbackService,
+  });
   const cancelStopHandler = new CancelAndStopIntentHandler({
     catalogProvider,
     playbackService,
@@ -96,6 +102,11 @@ function createSkill() {
   const errorHandler = new ErrorHandler();
 
   const playbackStartedHandler = new PlaybackStartedHandler();
+  const playbackNearlyFinishedHandler = new PlaybackNearlyFinishedHandler({
+    catalogProvider,
+    playbackService,
+    telemetry,
+  });
   const playbackFinishedHandler = new PlaybackFinishedHandler();
   const playbackFailedHandler = new PlaybackFailedHandler();
   const playbackStoppedHandler = new PlaybackStoppedHandler();
@@ -106,9 +117,11 @@ function createSkill() {
       launchHandler,
       playSongHandler,
       helpHandler,
+      loopHandler,
       cancelStopHandler,
       sessionEndedHandler,
       playbackStartedHandler,
+      playbackNearlyFinishedHandler,
       playbackFinishedHandler,
       playbackFailedHandler,
       playbackStoppedHandler,

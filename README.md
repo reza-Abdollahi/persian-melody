@@ -5,7 +5,8 @@ A Node.js Alexa skill for playing Persian melody and lullabies from a configured
 ## Features
 
 - 🎵 **Custom Song Playback**: Request specific songs by voice and play from configured catalog
-- 🔒 **Secure Delivery**: HTTPS-only audio URLs with credential detection and extension validation
+- � **Loop / Repeat**: Say "loop on" while a song is playing to repeat it continuously; say "loop off" to stop after the current track
+- �🔒 **Secure Delivery**: HTTPS-only audio URLs with credential detection and extension validation
 - 🌍 **Multi-Locale**: Built-in support for English (en-US) and Persian (fa-IR)
 - 📊 **Observable**: Structured logging, metrics counters, and request tracing
 - ⚡ **Flexible Sources**: HTTP endpoints or AWS S3 catalog storage with factory pattern
@@ -89,9 +90,10 @@ src/
       ├── PlaySongIntentHandler.js  # Main playback handler
       ├── LaunchRequestHandler.js   # Skill launch
       ├── HelpIntentHandler.js      # Help guidance
+      ├── LoopIntentHandler.js      # Loop on/off toggle
       ├── CancelAndStopIntentHandler.js
       ├── SessionEndedRequestHandler.js
-      ├── PlaybackControllerHandlers.js
+      ├── PlaybackControllerHandlers.js  # Lifecycle: Started, NearlyFinished, Finished, Stopped, Failed
       └── ErrorHandler.js           # Error recovery
 
 test/
@@ -142,6 +144,42 @@ PlaySongIntentHandler.handle()
         ├── Return not-found response with reprompt
         └── Emit song_not_found telemetry
 ```
+
+### Loop / Repeat Lifecycle
+
+Loop mode is coordinated between Lambda and Alexa through a sequence of API calls. It does **not** replay audio locally on the device — Alexa calls Lambda once per cycle.
+
+```
+1. User says "loop on" while song is playing
+       ↓
+2. Alexa sends AMAZON.LoopOnIntent to Lambda
+       ↓
+3. LoopIntentHandler reads current token + offset from AudioPlayer context
+       ↓
+4. Handler re-issues REPLACE_ALL AudioPlayer.Play directive for the same
+   song at the same offset, with a new token encoding { loop: true }
+       ↓
+5. Song continues playing (Alexa fetches audio directly from S3/CDN)
+       ↓
+6. Near the end of the song, Alexa sends AudioPlayer.PlaybackNearlyFinished
+       ↓
+7. PlaybackNearlyFinishedHandler parses token, sees loop=true, fetches
+   song from catalog, responds with ENQUEUE directive (offset 0,
+   expectedPreviousToken = current token)
+       ↓
+8. Alexa seamlessly starts the next copy after the current track ends
+       ↓
+9. Repeat from step 6 until user says "loop off" or "stop"
+```
+
+**Important:** `AMAZON.LoopOnIntent` does not make Alexa repeat the song locally without calling Lambda again. Lambda is invoked for each loop toggle and approximately once per completed track cycle via `PlaybackNearlyFinished`.
+
+**Cost profile:**
+- Audio streams directly from S3/CDN — Lambda is not in the audio path.
+- Lambda is invoked once for `LoopOnIntent` / `LoopOffIntent` toggles.
+- Lambda is invoked roughly once per completed track cycle via `PlaybackNearlyFinished`.
+- Catalog or metadata is fetched from the provider on each `PlaybackNearlyFinished` invocation to rehydrate the song URL.
+- The dominant recurring cost is audio delivery from S3/CDN, not Lambda compute.
 
 ### Configuration Hierarchy
 
