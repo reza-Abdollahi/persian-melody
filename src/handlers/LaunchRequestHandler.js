@@ -27,7 +27,7 @@ class LaunchRequestHandler {
 
     const welcomeMessages = {
       "en-US":
-        "Welcome to Persian melody. You can ask me to play any of your uploaded songs. For example, say play Lullaby of Stars.",
+        "Welcome to Persian melody. You can ask me to play any of your uploaded songs. For example, say play Sparrow Lullaby.",
       "fa-IR":
         "خوش آمدید به Persian melody. می‌تواني‌د از من بخواهید هر یک از آهنگ‌های بارگذاری‌شده را پخش کنید.",
     };

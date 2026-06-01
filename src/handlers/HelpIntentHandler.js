@@ -30,7 +30,7 @@ class HelpIntentHandler {
 
     const helpMessages = {
       "en-US":
-        "I can play any of your uploaded Persian songs. Just say play and the song name. For example, play Lullaby of Stars, or play Sleep Time.",
+        "I can play any of your uploaded Persian songs. Just say play and the song name. For example, play Sparrow Lullaby.",
       "fa-IR":
         "من می‌تواني‌م هر یک از آهنگ‌های فارسی بارگذاری‌شده را پخش کنم. فقط بگویید: پخش و نام آهنگ.",
     };
