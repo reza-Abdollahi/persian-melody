@@ -258,21 +258,10 @@ Confirm file exists and size is reasonable (< 1 KB for test catalog).
 **What this does:** Creates a zip file containing the application source code and production-only dependencies. Dev dependencies (jest, eslint, etc.) are excluded to keep the package small and reduce cold start time.
 
 ```bash
-# 7a. Clean any previous build
-rm -rf build deployment.zip
+# 7a. Create deployment package (installs prod-only deps in isolation, zips, cleans up)
+npm run package
 
-# 7b. Create build directory with source
-mkdir -p build
-cp -r src/ build/
-cp package.json build/
-
-# 7c. Install production dependencies only into build
-cd build && npm install --production --ignore-scripts && cd ..
-
-# 7d. Create zip
-cd build && zip -r ../deployment.zip . && cd ..
-
-# 7e. Show package size
+# 7b. Show package size
 ls -lh deployment.zip
 ```
 
