@@ -1,6 +1,6 @@
-# Runbook: Deploy Persian Rhymes Alexa Skill (Test Environment)
+# Runbook: Deploy Persian melody Alexa Skill (Test Environment)
 
-> **Purpose:** Automated step-by-step guide for an AI agent to configure, provision infrastructure, and deploy the Persian Rhymes Alexa Skill to a **low-cost test environment**.
+> **Purpose:** Automated step-by-step guide for an AI agent to configure, provision infrastructure, and deploy the Persian melody Alexa Skill to a **low-cost test environment**.
 >
 > **Cost Strategy:** Single region (`us-east-1`), minimal Lambda memory (128 MB), tiny test audio files, S3 standard storage, no monitoring extras.
 >
@@ -69,9 +69,9 @@ npm clean-install && npm test
 
 ```bash
 export AWS_REGION="us-east-1"
-export FUNCTION_NAME="persian-rhymes-skill-test"
-export ROLE_NAME="persian-rhymes-lambda-role-test"
-export BUCKET_NAME="persian-rhymes-catalog-test-$(aws sts get-caller-identity --query Account --output text)"
+export FUNCTION_NAME="persian-melody-skill-test"
+export ROLE_NAME="persian-melody-lambda-role-test"
+export BUCKET_NAME="persian-melody-catalog-test-$(aws sts get-caller-identity --query Account --output text)"
 export CATALOG_KEY="catalog.json"
 ```
 
@@ -294,7 +294,7 @@ aws lambda create-function \
   --timeout 10 \
   --memory-size 128 \
   --zip-file fileb://deployment.zip \
-  --environment "Variables={CATALOG_SOURCE_TYPE=s3,CATALOG_S3_BUCKET=${BUCKET_NAME},CATALOG_S3_KEY=${CATALOG_KEY},PLAYBACK_TOKEN_PREFIX=persian-rhymes-test,DEFAULT_LOCALE=en-US,LOG_LEVEL=debug}" \
+  --environment "Variables={CATALOG_SOURCE_TYPE=s3,CATALOG_S3_BUCKET=${BUCKET_NAME},CATALOG_S3_KEY=${CATALOG_KEY},PLAYBACK_TOKEN_PREFIX=persian-melody-test,DEFAULT_LOCALE=en-US,LOG_LEVEL=debug}" \
   --region "$AWS_REGION"
 ```
 
@@ -320,7 +320,7 @@ aws lambda update-function-configuration \
   --role "$ROLE_ARN" \
   --timeout 10 \
   --memory-size 128 \
-  --environment "Variables={CATALOG_SOURCE_TYPE=s3,CATALOG_S3_BUCKET=${BUCKET_NAME},CATALOG_S3_KEY=${CATALOG_KEY},PLAYBACK_TOKEN_PREFIX=persian-rhymes-test,DEFAULT_LOCALE=en-US,LOG_LEVEL=debug}" \
+  --environment "Variables={CATALOG_SOURCE_TYPE=s3,CATALOG_S3_BUCKET=${BUCKET_NAME},CATALOG_S3_KEY=${CATALOG_KEY},PLAYBACK_TOKEN_PREFIX=persian-melody-test,DEFAULT_LOCALE=en-US,LOG_LEVEL=debug}" \
   --region "$AWS_REGION"
 ```
 

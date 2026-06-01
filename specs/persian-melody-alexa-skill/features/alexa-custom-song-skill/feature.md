@@ -16,7 +16,7 @@ Parents want reliable playback of curated songs that may not exist in mainstream
 
 ## Feature Details
 
-- The user invokes the skill and asks to play a specific song, for example a sleep lullaby from Persian Rhymes.
+- The user invokes the skill and asks to play a specific song, for example a sleep lullaby from Persian melody.
 - The skill interprets the request and resolves the target song from a configured catalog of uploaded assets.
 - The skill supports parameterized source configuration so song assets can be resolved from approved remote storage endpoints.
 - When a song is found, the skill starts playback.

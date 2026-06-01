@@ -20,7 +20,7 @@ class ResponseBuilder {
     this.locales = {
       "en-US": {
         notFoundSpeech:
-          "I could not find that song in your Persian Rhymes library. Try saying, play {songName}.",
+          "I could not find that song in your Persian melody library. Try saying, play {songName}.",
         notFoundReprompt: "Which song would you like to hear?",
         errorSpeech:
           "I had trouble starting that song. Please try again in a moment.",

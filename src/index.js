@@ -1,5 +1,5 @@
 /**
- * @fileoverview Main entry point for Persian Rhymes Alexa skill
+ * @fileoverview Main entry point for Persian melody Alexa skill
  */
 
 const { SkillBuilders } = require("ask-sdk-core");

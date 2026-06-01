@@ -19,7 +19,7 @@ class PlaybackService {
    */
   constructor(options = {}) {
     this.urlValidator = options.urlValidator;
-    this.tokenPrefix = options.tokenPrefix || "persian-rhymes";
+    this.tokenPrefix = options.tokenPrefix || "persian-melody";
     this.telemetry = options.telemetry;
   }
 

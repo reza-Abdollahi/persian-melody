@@ -143,9 +143,9 @@ Required environment variables:
 | ----------------------- | ----------- | -------------------------------------- | ---------------------------------- |
 | `CATALOG_SOURCE_TYPE`   | yes         | `http` / `s3`                          | Select provider adapter            |
 | `CATALOG_HTTP_URL`      | conditional | `https://cdn.example.com/catalog.json` | Catalog location for HTTP provider |
-| `CATALOG_S3_BUCKET`     | conditional | `persian-rhymes-audio`                 | S3 bucket for catalog              |
+| `CATALOG_S3_BUCKET`     | conditional | `persian-melody-audio`                 | S3 bucket for catalog              |
 | `CATALOG_S3_KEY`        | conditional | `catalog/catalog.json`                 | S3 object key                      |
-| `PLAYBACK_TOKEN_PREFIX` | no          | `persian-rhymes`                       | Playback token namespace           |
+| `PLAYBACK_TOKEN_PREFIX` | no          | `persian-melody`                       | Playback token namespace           |
 | `DEFAULT_LOCALE`        | no          | `en-US`                                | Fallback locale                    |
 | `LOG_LEVEL`             | no          | `info`                                 | Logging verbosity                  |
 
@@ -225,7 +225,7 @@ Example directive payload:
   "playBehavior": "REPLACE_ALL",
   "audioItem": {
     "stream": {
-      "token": "persian-rhymes:song-001",
+      "token": "persian-melody:song-001",
       "url": "https://cdn.example.com/audio/lalaei-setareh.mp3",
       "offsetInMilliseconds": 0
     }
@@ -237,7 +237,7 @@ Example directive payload:
 
 Speech template:
 
-- "I could not find that song in your Persian Rhymes library. Try saying, play [song name]."
+- "I could not find that song in your Persian melody library. Try saying, play [song name]."
 
 Reprompt template:
 

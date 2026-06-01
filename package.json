@@ -1,7 +1,7 @@
 {
-  "name": "persian-rhymes-alexa-skill",
+  "name": "persian-melody-alexa-skill",
   "version": "1.0.0",
-  "description": "Alexa skill for playing Persian rhymes and lullabies from configured remote catalog",
+  "description": "Alexa skill for playing Persian melody and lullabies from configured remote catalog",
   "main": "src/index.js",
   "scripts": {
     "test": "jest",

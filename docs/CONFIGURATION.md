@@ -1,6 +1,6 @@
 # Configuration Reference
 
-Complete guide to configuring the Persian Rhymes Alexa Skill for different environments and use cases.
+Complete guide to configuring the Persian melody Alexa Skill for different environments and use cases.
 
 ## Environment Variables
 
@@ -44,11 +44,11 @@ export CATALOG_HTTP_URL=https://your-domain.com/catalog.json
 
 - **Type**: String
 - **Required**: Yes (if CATALOG_SOURCE_TYPE=s3)
-- **Example**: `persian-rhymes-catalog`
+- **Example**: `persian-melody-catalog`
 - **Notes**: Must exist and be accessible by Lambda execution role
 
 ```bash
-export CATALOG_S3_BUCKET=persian-rhymes-catalog
+export CATALOG_S3_BUCKET=persian-melody-catalog
 ```
 
 **CATALOG_S3_KEY**
@@ -68,7 +68,7 @@ export CATALOG_S3_KEY=catalogs/songs.json
 
 **Type**: String  
 **Required**: No  
-**Default**: `persian-rhymes`  
+**Default**: `persian-melody`  
 **Purpose**: Namespace for playback tokens to support multiple skill versions
 
 ```bash
@@ -386,7 +386,7 @@ LOG_LEVEL=info
 CATALOG_SOURCE_TYPE=s3
 CATALOG_S3_BUCKET=prod-catalog-bucket
 CATALOG_S3_KEY=v1/catalog.json
-PLAYBACK_TOKEN_PREFIX=persian-rhymes
+PLAYBACK_TOKEN_PREFIX=persian-melody
 DEFAULT_LOCALE=en-US
 LOG_LEVEL=warn
 ```
@@ -399,12 +399,12 @@ Set via AWS Console, CLI, or Infrastructure as Code:
 
 ```bash
 aws lambda update-function-configuration \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --environment Variables='{
     CATALOG_SOURCE_TYPE=s3,
     CATALOG_S3_BUCKET=prod-catalog,
     CATALOG_S3_KEY=catalog.json,
-    PLAYBACK_TOKEN_PREFIX=persian-rhymes,
+    PLAYBACK_TOKEN_PREFIX=persian-melody,
     DEFAULT_LOCALE=en-US,
     LOG_LEVEL=info
   }'
@@ -414,14 +414,14 @@ aws lambda update-function-configuration \
 
 ```hcl
 resource "aws_lambda_function" "skill" {
-  function_name = "persian-rhymes-skill"
+  function_name = "persian-melody-skill"
 
   environment {
     variables = {
       CATALOG_SOURCE_TYPE       = "s3"
       CATALOG_S3_BUCKET         = aws_s3_bucket.catalog.id
       CATALOG_S3_KEY            = "catalog.json"
-      PLAYBACK_TOKEN_PREFIX     = "persian-rhymes"
+      PLAYBACK_TOKEN_PREFIX     = "persian-melody"
       DEFAULT_LOCALE            = "en-US"
       LOG_LEVEL                 = "info"
     }
@@ -437,13 +437,13 @@ Resources:
   SkillLambdaFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: persian-rhymes-skill
+      FunctionName: persian-melody-skill
       Environment:
         Variables:
           CATALOG_SOURCE_TYPE: s3
           CATALOG_S3_BUCKET: !Ref CatalogBucket
           CATALOG_S3_KEY: catalog.json
-          PLAYBACK_TOKEN_PREFIX: persian-rhymes
+          PLAYBACK_TOKEN_PREFIX: persian-melody
           DEFAULT_LOCALE: en-US
           LOG_LEVEL: info
 ```

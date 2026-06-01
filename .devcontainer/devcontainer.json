@@ -1,5 +1,5 @@
 {
-  "name": "persian-rhymes-alexa-skill",
+  "name": "persian-melody-alexa-skill",
   "build": {
     "dockerfile": "Dockerfile"
   },

@@ -1,6 +1,6 @@
-# Persian Rhymes Alexa Skill
+# Persian melody Alexa Skill
 
-A Node.js Alexa skill for playing Persian rhymes and lullabies from a configured remote catalog. Built with AWS Lambda, ASK SDK v2, and secure HTTPS audio delivery.
+A Node.js Alexa skill for playing Persian melody and lullabies from a configured remote catalog. Built with AWS Lambda, ASK SDK v2, and secure HTTPS audio delivery.
 
 ## Features
 
@@ -27,7 +27,7 @@ A Node.js Alexa skill for playing Persian rhymes and lullabies from a configured
 ```bash
 # Clone and install dependencies
 git clone <repository>
-cd persian-rhymes
+cd persian-melody
 npm install
 ```
 
@@ -56,7 +56,7 @@ npm run lint
 # Set environment variables
 export CATALOG_SOURCE_TYPE=http
 export CATALOG_HTTP_URL=https://your-catalog-endpoint.com/catalog.json
-export PLAYBACK_TOKEN_PREFIX=persian-rhymes
+export PLAYBACK_TOKEN_PREFIX=persian-melody
 export DEFAULT_LOCALE=en-US
 export LOG_LEVEL=info
 
@@ -99,7 +99,7 @@ test/
   └── integration/                  # End-to-end flow tests
 
 specs/
-  └── persian-rhymes-alexa-skill/   # Technical specifications
+  └── persian-melody-alexa-skill/   # Technical specifications
       ├── requirements.md
       ├── feature.md
       ├── acceptance-criteria.md
@@ -115,7 +115,7 @@ specs/
 - **[CONFIGURATION.md](./docs/CONFIGURATION.md)** - Environment variables and catalog formats
 - **[DEPLOYMENT.md](./docs/DEPLOYMENT.md)** - AWS Lambda deployment guide
 - **[INFRASTRUCTURE.md](./docs/INFRASTRUCTURE.md)** - AWS infrastructure setup (VPC, IAM, etc.)
-- **[specs/](./specs/persian-rhymes-alexa-skill/)** - Technical specifications and design docs
+- **[specs/](./specs/persian-melody-alexa-skill/)** - Technical specifications and design docs
 
 ## Architecture
 

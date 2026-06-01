@@ -1,8 +1,8 @@
-# Product Overview: Persian Rhymes Alexa Skill
+# Product Overview: Persian melody Alexa Skill
 
 ## Mission
 
-Enable parents to play custom Persian rhymes and lullabies through Alexa, even when the songs are not available on mainstream music providers.
+Enable parents to play custom Persian melody and lullabies through Alexa, even when the songs are not available on mainstream music providers.
 
 ## Target Users
 

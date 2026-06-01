@@ -9,7 +9,7 @@ tags: [acceptance-criteria, alexa, audio]
 
 ## ACC-001: Capture requested song title (REQ-001)
 
-**GIVEN** the user has invoked the Persian Rhymes Alexa skill
+**GIVEN** the user has invoked the Persian melody Alexa skill
 
 **WHEN** the user asks to play a specific song title
 

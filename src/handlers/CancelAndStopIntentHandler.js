@@ -70,7 +70,7 @@ class CancelAndStopIntentHandler {
     }
 
     const goodbyeMessages = {
-      "en-US": "Thank you for using Persian Rhymes. Goodbye!",
+      "en-US": "Thank you for using Persian melody. Goodbye!",
       "fa-IR": "با تشکر از استفاده‌ی شما. خداحافظ!",
     };
 

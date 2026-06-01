@@ -52,7 +52,7 @@ class EnvConfig {
       catalogS3Bucket: process.env.CATALOG_S3_BUCKET,
       catalogS3Key: process.env.CATALOG_S3_KEY,
       playbackTokenPrefix:
-        process.env.PLAYBACK_TOKEN_PREFIX || "persian-rhymes",
+        process.env.PLAYBACK_TOKEN_PREFIX || "persian-melody",
       defaultLocale: process.env.DEFAULT_LOCALE || "en-US",
       logLevel: process.env.LOG_LEVEL || "info",
     };

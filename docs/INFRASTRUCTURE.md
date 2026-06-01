@@ -1,6 +1,6 @@
 # Infrastructure Setup Guide
 
-Complete guide for setting up AWS infrastructure for the Persian Rhymes Alexa Skill.
+Complete guide for setting up AWS infrastructure for the Persian melody Alexa Skill.
 
 ## Architecture Overview
 
@@ -11,7 +11,7 @@ Complete guide for setting up AWS infrastructure for the Persian Rhymes Alexa Sk
                        │
                        ▼
 ┌──────────────────────────────────────────────────────────────┐
-│          AWS Lambda Function (persian-rhymes-skill)          │
+│          AWS Lambda Function (persian-melody-skill)          │
 │                                                              │
 │  ┌────────────────────────────────────────────────────┐    │
 │  │  Node.js Runtime (v18.x)                           │    │
@@ -55,7 +55,7 @@ The Lambda function needs an IAM role with appropriate permissions.
 ```bash
 # 1. Create role with trust policy
 aws iam create-role \
-  --role-name persian-rhymes-lambda-role \
+  --role-name persian-melody-lambda-role \
   --assume-role-policy-document '{
     "Version": "2012-10-17",
     "Statement": [
@@ -71,12 +71,12 @@ aws iam create-role \
 
 # 2. Add basic Lambda execution policy (for CloudWatch Logs)
 aws iam attach-role-policy \
-  --role-name persian-rhymes-lambda-role \
+  --role-name persian-melody-lambda-role \
   --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
 
 # 3. Add S3 read permission (if using S3 catalog source)
 aws iam put-role-policy \
-  --role-name persian-rhymes-lambda-role \
+  --role-name persian-melody-lambda-role \
   --policy-name S3CatalogRead \
   --policy-document '{
     "Version": "2012-10-17",
@@ -92,7 +92,7 @@ aws iam put-role-policy \
   }'
 
 # 4. Verify role was created
-aws iam get-role --role-name persian-rhymes-lambda-role
+aws iam get-role --role-name persian-melody-lambda-role
 ```
 
 #### Option 2: Using Terraform
@@ -102,7 +102,7 @@ Create `infrastructure/iam.tf`:
 ```hcl
 # Create Lambda execution role
 resource "aws_iam_role" "lambda_role" {
-  name = "persian-rhymes-lambda-role"
+  name = "persian-melody-lambda-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -157,7 +157,7 @@ Resources:
   LambdaExecutionRole:
     Type: AWS::IAM::Role
     Properties:
-      RoleName: persian-rhymes-lambda-role
+      RoleName: persian-melody-lambda-role
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
@@ -188,7 +188,7 @@ Outputs:
 
 ```bash
 # 1. Create bucket (bucket names are globally unique)
-BUCKET_NAME="persian-rhymes-catalog-$(date +%s)"
+BUCKET_NAME="persian-melody-catalog-$(date +%s)"
 aws s3 mb s3://$BUCKET_NAME --region us-east-1
 
 # 2. Enable versioning for catalog rollback
@@ -231,10 +231,10 @@ Create `infrastructure/s3.tf`:
 ```hcl
 # Create S3 bucket for catalog
 resource "aws_s3_bucket" "catalog" {
-  bucket = "persian-rhymes-catalog-${data.aws_caller_identity.current.account_id}"
+  bucket = "persian-melody-catalog-${data.aws_caller_identity.current.account_id}"
 
   tags = {
-    Name        = "Persian Rhymes Catalog"
+    Name        = "Persian melody Catalog"
     Environment = "production"
   }
 }
@@ -294,7 +294,7 @@ Resources:
   CatalogBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: !Sub "persian-rhymes-catalog-${AWS::AccountId}"
+      BucketName: !Sub "persian-melody-catalog-${AWS::AccountId}"
       VersioningConfiguration:
         Status: Enabled
       BucketEncryption:
@@ -319,12 +319,12 @@ Outputs:
 ```bash
 # Get IAM role ARN
 ROLE_ARN=$(aws iam get-role \
-  --role-name persian-rhymes-lambda-role \
+  --role-name persian-melody-lambda-role \
   --query 'Role.Arn' --output text)
 
 # Create function
 aws lambda create-function \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --runtime nodejs18.x \
   --handler src/index.handler \
   --role $ROLE_ARN \
@@ -335,13 +335,13 @@ aws lambda create-function \
     CATALOG_SOURCE_TYPE=s3,
     CATALOG_S3_BUCKET=your-bucket-name,
     CATALOG_S3_KEY=catalog.json,
-    PLAYBACK_TOKEN_PREFIX=persian-rhymes,
+    PLAYBACK_TOKEN_PREFIX=persian-melody,
     DEFAULT_LOCALE=en-US,
     LOG_LEVEL=info
   }' \
   --layers arn:aws:lambda:us-east-1:580254703988:layer:LambdaInsightsExtension:21
 
-echo "Function created: persian-rhymes-skill"
+echo "Function created: persian-melody-skill"
 ```
 
 ### Option 2: Using Terraform
@@ -352,7 +352,7 @@ Create `infrastructure/lambda.tf`:
 # Create Lambda function
 resource "aws_lambda_function" "skill" {
   filename            = "deployment.zip"
-  function_name       = "persian-rhymes-skill"
+  function_name       = "persian-melody-skill"
   role               = aws_iam_role.lambda_role.arn
   handler            = "src/index.handler"
   runtime            = "nodejs18.x"
@@ -365,7 +365,7 @@ resource "aws_lambda_function" "skill" {
       CATALOG_SOURCE_TYPE       = "s3"
       CATALOG_S3_BUCKET         = aws_s3_bucket.catalog.id
       CATALOG_S3_KEY            = "catalog.json"
-      PLAYBACK_TOKEN_PREFIX     = "persian-rhymes"
+      PLAYBACK_TOKEN_PREFIX     = "persian-melody"
       DEFAULT_LOCALE            = "en-US"
       LOG_LEVEL                 = "info"
     }
@@ -376,18 +376,18 @@ resource "aws_lambda_function" "skill" {
   ]
 
   tags = {
-    Name        = "Persian Rhymes Skill"
+    Name        = "Persian melody Skill"
     Environment = "production"
   }
 }
 
 # Create CloudWatch Log Group
 resource "aws_cloudwatch_log_group" "skill" {
-  name              = "/aws/lambda/persian-rhymes-skill"
+  name              = "/aws/lambda/persian-melody-skill"
   retention_in_days = 14
 
   tags = {
-    Name = "Persian Rhymes Skill Logs"
+    Name = "Persian melody Skill Logs"
   }
 }
 
@@ -413,7 +413,7 @@ Resources:
   SkillFunction:
     Type: AWS::Lambda::Function
     Properties:
-      FunctionName: persian-rhymes-skill
+      FunctionName: persian-melody-skill
       Runtime: nodejs18.x
       Handler: src/index.handler
       Role: !Ref LambdaRoleArn
@@ -427,14 +427,14 @@ Resources:
           CATALOG_SOURCE_TYPE: s3
           CATALOG_S3_BUCKET: !Ref CatalogBucket
           CATALOG_S3_KEY: catalog.json
-          PLAYBACK_TOKEN_PREFIX: persian-rhymes
+          PLAYBACK_TOKEN_PREFIX: persian-melody
           DEFAULT_LOCALE: en-US
           LOG_LEVEL: info
 
   LogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: /aws/lambda/persian-rhymes-skill
+      LogGroupName: /aws/lambda/persian-melody-skill
       RetentionInDays: 14
 
 Outputs:
@@ -449,7 +449,7 @@ Outputs:
 ```bash
 # Create alarm for Lambda errors
 aws cloudwatch put-metric-alarm \
-  --alarm-name persian-rhymes-skill-errors \
+  --alarm-name persian-melody-skill-errors \
   --alarm-description "Alert on Lambda function errors" \
   --metric-name Errors \
   --namespace AWS/Lambda \
@@ -457,13 +457,13 @@ aws cloudwatch put-metric-alarm \
   --period 300 \
   --threshold 5 \
   --comparison-operator GreaterThanThreshold \
-  --dimensions Name=FunctionName,Value=persian-rhymes-skill \
+  --dimensions Name=FunctionName,Value=persian-melody-skill \
   --evaluation-periods 1 \
   --alarm-actions arn:aws:sns:us-east-1:123456789012:alerts
 
 # Create alarm for high duration
 aws cloudwatch put-metric-alarm \
-  --alarm-name persian-rhymes-skill-duration \
+  --alarm-name persian-melody-skill-duration \
   --alarm-description "Alert when Lambda exceeds 15 seconds" \
   --metric-name Duration \
   --namespace AWS/Lambda \
@@ -471,7 +471,7 @@ aws cloudwatch put-metric-alarm \
   --period 300 \
   --threshold 15000 \
   --comparison-operator GreaterThanThreshold \
-  --dimensions Name=FunctionName,Value=persian-rhymes-skill \
+  --dimensions Name=FunctionName,Value=persian-melody-skill \
   --evaluation-periods 2
 ```
 
@@ -479,7 +479,7 @@ aws cloudwatch put-metric-alarm \
 
 ```bash
 aws cloudwatch put-dashboard \
-  --dashboard-name PersianRhymesSkill \
+  --dashboard-name PersianmelodySkill \
   --dashboard-body '{
     "widgets": [
       {
@@ -517,7 +517,7 @@ resource "aws_lambda_function" "skill" {
 }
 
 resource "aws_security_group" "lambda" {
-  name        = "persian-rhymes-lambda-sg"
+  name        = "persian-melody-lambda-sg"
   description = "Security group for Lambda"
   vpc_id      = aws_vpc.main.id
 
@@ -543,7 +543,7 @@ resource "aws_subnet" "private" {
 ```bash
 # Create secret
 aws secretsmanager create-secret \
-  --name persian-rhymes/prod \
+  --name persian-melody/prod \
   --secret-string '{
     "CATALOG_HTTP_URL": "https://private-catalog.example.com/v1/songs.json",
     "API_KEY": "secret-api-key"
@@ -554,7 +554,7 @@ aws secretsmanager create-secret \
 
 # Retrieve secret
 aws secretsmanager get-secret-value \
-  --secret-id persian-rhymes/prod
+  --secret-id persian-melody/prod
 ```
 
 Update IAM role to allow access:
@@ -571,7 +571,7 @@ resource "aws_iam_role_policy" "secrets" {
         Action = [
           "secretsmanager:GetSecretValue"
         ]
-        Resource = "arn:aws:secretsmanager:*:*:secret:persian-rhymes/*"
+        Resource = "arn:aws:secretsmanager:*:*:secret:persian-melody/*"
       }
     ]
   })
@@ -584,11 +584,11 @@ resource "aws_iam_role_policy" "secrets" {
 
 ```bash
 # Create bucket for backups
-aws s3 mb s3://persian-rhymes-backups
+aws s3 mb s3://persian-melody-backups
 
 # Set up replication
 aws s3api put-bucket-replication \
-  --bucket persian-rhymes-catalog \
+  --bucket persian-melody-catalog \
   --replication-configuration '{
     "Role": "arn:aws:iam::ACCOUNT:role/s3-replication",
     "Rules": [
@@ -596,7 +596,7 @@ aws s3api put-bucket-replication \
         "Status": "Enabled",
         "Priority": 1,
         "Destination": {
-          "Bucket": "arn:aws:s3:::persian-rhymes-backups"
+          "Bucket": "arn:aws:s3:::persian-melody-backups"
         }
       }
     ]
@@ -615,7 +615,7 @@ aws events put-rule \
 ```bash
 # Reserve Lambda compute
 aws lambda purchase-function-concurrency \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --requested-concurrent-executions 100
 ```
 
@@ -623,7 +623,7 @@ aws lambda purchase-function-concurrency \
 
 ```bash
 aws s3api put-bucket-lifecycle-configuration \
-  --bucket persian-rhymes-catalog \
+  --bucket persian-melody-catalog \
   --lifecycle-configuration '{
     "Rules": [
       {
@@ -657,7 +657,7 @@ aws s3api put-bucket-lifecycle-configuration \
 ```bash
 # 1. Verify IAM role has permission
 aws iam get-role-policy \
-  --role-name persian-rhymes-lambda-role \
+  --role-name persian-melody-lambda-role \
   --policy-name S3CatalogRead
 
 # 2. Check bucket policy
@@ -666,7 +666,7 @@ aws s3api get-bucket-policy \
 
 # 3. Test S3 access from Lambda
 aws lambda invoke \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --payload file://test-s3.json \
   response.json
 ```
@@ -676,12 +676,12 @@ aws lambda invoke \
 ```bash
 # Check assumed role
 aws sts assume-role \
-  --role-arn arn:aws:iam::ACCOUNT:role/persian-rhymes-lambda-role \
+  --role-arn arn:aws:iam::ACCOUNT:role/persian-melody-lambda-role \
   --role-session-name test
 
 # Verify trust relationship
 aws iam get-role \
-  --role-name persian-rhymes-lambda-role
+  --role-name persian-melody-lambda-role
 ```
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) and [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) for additional help.

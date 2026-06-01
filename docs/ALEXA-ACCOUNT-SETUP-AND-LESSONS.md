@@ -1,6 +1,6 @@
 # Alexa Account Setup and Practical Lessons
 
-This document is the onboarding and troubleshooting guide for setting up the Persian Rhymes Alexa skill end-to-end, especially if you are new to Alexa Developer Console.
+This document is the onboarding and troubleshooting guide for setting up the Persian melody Alexa skill end-to-end, especially if you are new to Alexa Developer Console.
 
 It includes:
 
@@ -17,7 +17,7 @@ Use this checklist for a first successful test:
 
 1. You can sign in to https://developer.amazon.com/alexa/console/ask
 2. Skill is created as a Custom skill
-3. Invocation name is set (for example: persian rhymes)
+3. Invocation name is set (for example: persian melody)
 4. Endpoint is set to the deployed Lambda ARN in us-east-1
 5. Audio Player interface is enabled
 6. Interaction model is built successfully after changes
@@ -46,7 +46,7 @@ Recommended for fewer integration issues:
 ## 3. Create the Skill in Alexa Console
 
 1. Click Create Skill
-2. Enter a name (example: Persian Rhymes)
+2. Enter a name (example: Persian melody)
 3. Primary locale: English (US) for this test flow
 4. Experience: Custom
 5. Model: Custom
@@ -61,7 +61,7 @@ Recommended for fewer integration issues:
 
 Set invocation name to:
 
-- persian rhymes
+- persian melody
 
 ### Required intents
 
@@ -124,7 +124,7 @@ If this is not enabled, Alexa rejects playback directives with an Invalid Direct
 1. Open Test tab
 2. Set testing mode to Development
 3. Run this sequence:
-   - open persian rhymes
+   - open persian melody
    - play sleep time
    - stop (or pause)
    - continue (or resume)
@@ -280,7 +280,7 @@ When simulator fails:
 5. Check Lambda logs:
 
 ```bash
-aws logs tail "/aws/lambda/persian-rhymes-skill-test" --since 10m --region us-east-1
+aws logs tail "/aws/lambda/persian-melody-skill-test" --since 10m --region us-east-1
 ```
 
 6. Confirm endpoint ARN and region are still correct
@@ -303,9 +303,9 @@ If you are new to Alexa skills, remember:
 ## 12. Reference Values Used in Test Environment
 
 - Region: us-east-1
-- Function name: persian-rhymes-skill-test
+- Function name: persian-melody-skill-test
 - Catalog source: S3
 - Sample catalog key: catalog.json
-- Invocation name: persian rhymes
+- Invocation name: persian melody
 
 Keep these aligned across Lambda config, interaction model, and simulator prompts.

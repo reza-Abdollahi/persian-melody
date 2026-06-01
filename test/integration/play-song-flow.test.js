@@ -61,7 +61,7 @@ describe("Play Song Flow Integration", () => {
 
     playbackService = new PlaybackService({
       urlValidator: new UrlPolicyValidator(),
-      tokenPrefix: "persian-rhymes",
+      tokenPrefix: "persian-melody",
       telemetry,
     });
 

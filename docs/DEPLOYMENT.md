@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Complete guide for deploying the Persian Rhymes Alexa Skill to AWS Lambda.
+Complete guide for deploying the Persian melody Alexa Skill to AWS Lambda.
 
 ## Prerequisites
 
@@ -33,23 +33,23 @@ zip -r deployment.zip src/ node_modules/ package.json
 ```bash
 # Deploy function
 aws lambda update-function-code \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --zip-file fileb://deployment.zip
 
 # Verify deployment
-aws lambda get-function --function-name persian-rhymes-skill
+aws lambda get-function --function-name persian-melody-skill
 ```
 
 ### 3. Configure Environment
 
 ```bash
 aws lambda update-function-configuration \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --environment Variables='{
     CATALOG_SOURCE_TYPE=s3,
     CATALOG_S3_BUCKET=my-catalog-bucket,
     CATALOG_S3_KEY=catalog.json,
-    PLAYBACK_TOKEN_PREFIX=persian-rhymes,
+    PLAYBACK_TOKEN_PREFIX=persian-melody,
     DEFAULT_LOCALE=en-US,
     LOG_LEVEL=info
   }'
@@ -60,7 +60,7 @@ aws lambda update-function-configuration \
 ```bash
 # Invoke with test event
 aws lambda invoke \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --payload file://test-event.json \
   response.json
 
@@ -93,7 +93,7 @@ If the Lambda function doesn't exist yet:
 ```bash
 # 1. Create execution role (see INFRASTRUCTURE.md)
 aws iam create-role \
-  --role-name lambda-persian-rhymes-role \
+  --role-name lambda-persian-melody-role \
   --assume-role-policy-document '{
     "Version": "2012-10-17",
     "Statement": [
@@ -107,19 +107,19 @@ aws iam create-role \
 
 # 2. Attach policies
 aws iam attach-role-policy \
-  --role-name lambda-persian-rhymes-role \
+  --role-name lambda-persian-melody-role \
   --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
 
 aws iam attach-role-policy \
-  --role-name lambda-persian-rhymes-role \
+  --role-name lambda-persian-melody-role \
   --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
 
 # 3. Create function
 aws lambda create-function \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --runtime nodejs18.x \
   --handler src/index.handler \
-  --role arn:aws:iam::ACCOUNT_ID:role/lambda-persian-rhymes-role \
+  --role arn:aws:iam::ACCOUNT_ID:role/lambda-persian-melody-role \
   --timeout 30 \
   --memory-size 512 \
   --zip-file fileb://deployment.zip \
@@ -178,12 +178,12 @@ ls -lh deployment.zip
 ```bash
 # Update code
 aws lambda update-function-code \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --zip-file fileb://deployment.zip
 
 # Wait for update to complete
 aws lambda wait function-updated \
-  --function-name persian-rhymes-skill
+  --function-name persian-melody-skill
 
 echo "✓ Function updated"
 ```
@@ -197,7 +197,7 @@ cat > variables.json << 'EOF'
   "CATALOG_SOURCE_TYPE": "s3",
   "CATALOG_S3_BUCKET": "my-catalog-bucket",
   "CATALOG_S3_KEY": "catalog.json",
-  "PLAYBACK_TOKEN_PREFIX": "persian-rhymes",
+  "PLAYBACK_TOKEN_PREFIX": "persian-melody",
   "DEFAULT_LOCALE": "en-US",
   "LOG_LEVEL": "info"
 }
@@ -205,7 +205,7 @@ EOF
 
 # Apply environment variables
 aws lambda update-function-configuration \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --environment Variables="$(cat variables.json)"
 
 echo "✓ Environment configured"
@@ -216,11 +216,11 @@ echo "✓ Environment configured"
 ```bash
 # Get function details
 aws lambda get-function-configuration \
-  --function-name persian-rhymes-skill
+  --function-name persian-melody-skill
 
 # Test with sample event
 aws lambda invoke \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --payload file://test-event.json \
   response.json
 
@@ -277,7 +277,7 @@ Test it:
 
 ```bash
 aws lambda invoke \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --payload file://test-event.json \
   response.json
 
@@ -291,27 +291,27 @@ cat response.json
 ```bash
 # 1. Deploy to staging function
 aws lambda update-function-code \
-  --function-name persian-rhymes-skill-staging \
+  --function-name persian-melody-skill-staging \
   --zip-file fileb://deployment.zip
 
 # 2. Test staging thoroughly
 aws lambda invoke \
-  --function-name persian-rhymes-skill-staging \
+  --function-name persian-melody-skill-staging \
   --payload file://test-event.json \
   response.json
 
 # 3. Switch traffic to new version (if all tests pass)
 aws lambda update-alias \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --name live \
   --routing-config AdditionalVersionWeight=0 \
   --function-version $(aws lambda list-versions-by-function \
-    --function-name persian-rhymes-skill \
+    --function-name persian-melody-skill \
     --query 'Versions[-1].Version' --output text)
 
 # 4. Monitor for errors
 aws lambda get-function-concurrency \
-  --function-name persian-rhymes-skill
+  --function-name persian-melody-skill
 ```
 
 ### Canary Deployment
@@ -319,12 +319,12 @@ aws lambda get-function-concurrency \
 ```bash
 # 1. Deploy new version
 NEW_VERSION=$(aws lambda publish-version \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --query Version --output text)
 
 # 2. Route 10% of traffic to new version
 aws lambda update-alias \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --name live \
   --routing-config AdditionalVersionWeight=0.1 \
   --function-version $NEW_VERSION
@@ -335,7 +335,7 @@ sleep 300
 # 4. Gradually increase traffic
 for weight in 0.25 0.5 0.75 1.0; do
   aws lambda update-alias \
-    --function-name persian-rhymes-skill \
+    --function-name persian-melody-skill \
     --name live \
     --routing-config AdditionalVersionWeight=$weight \
     --function-version $NEW_VERSION
@@ -350,10 +350,10 @@ done
 ```bash
 # Get Lambda function ARN
 aws lambda get-function \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --query 'Configuration.FunctionArn' --output text
 
-# Output example: arn:aws:lambda:us-east-1:123456789012:function:persian-rhymes-skill
+# Output example: arn:aws:lambda:us-east-1:123456789012:function:persian-melody-skill
 ```
 
 ### 2. Configure in Alexa Developer Console
@@ -373,7 +373,7 @@ To verify:
 
 ```bash
 aws lambda get-policy \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --query Policy --output text | jq '.'
 ```
 
@@ -383,18 +383,18 @@ aws lambda get-policy \
 
 ```bash
 # Get recent logs
-aws logs tail /aws/lambda/persian-rhymes-skill --follow
+aws logs tail /aws/lambda/persian-melody-skill --follow
 
 # Search logs for errors
 aws logs filter-log-events \
-  --log-group-name /aws/lambda/persian-rhymes-skill \
+  --log-group-name /aws/lambda/persian-melody-skill \
   --filter-pattern "ERROR"
 
 # Get metrics
 aws cloudwatch get-metric-statistics \
   --namespace AWS/Lambda \
   --metric-name Duration \
-  --dimensions Name=FunctionName,Value=persian-rhymes-skill \
+  --dimensions Name=FunctionName,Value=persian-melody-skill \
   --start-time 2024-05-31T00:00:00Z \
   --end-time 2024-05-31T23:59:59Z \
   --period 3600 \
@@ -407,7 +407,7 @@ Enable detailed monitoring:
 
 ```bash
 aws lambda update-function-configuration \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --layers arn:aws:lambda:REGION:580254703988:layer:LambdaInsightsExtension:21
 ```
 
@@ -419,12 +419,12 @@ Enable tracing:
 
 ```bash
 aws lambda update-function-configuration \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --tracing-config Mode=Active
 
 # Update IAM role to allow X-Ray write access
 aws iam put-role-policy \
-  --role-name lambda-persian-rhymes-role \
+  --role-name lambda-persian-melody-role \
   --policy-name x-ray-write \
   --policy-document '{
     "Version": "2012-10-17",
@@ -447,7 +447,7 @@ View traces in CloudWatch:
 aws xray get-trace-summaries \
   --start-time 2024-05-31T00:00:00Z \
   --end-time 2024-05-31T23:59:59Z \
-  --filtering-predicate 'service("persian-rhymes-skill")'
+  --filtering-predicate 'service("persian-melody-skill")'
 ```
 
 ## Rollback
@@ -457,12 +457,12 @@ aws xray get-trace-summaries \
 ```bash
 # List recent versions
 aws lambda list-versions-by-function \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --query 'Versions[-5:].{Version:Version,LastModified:LastModified}'
 
 # Update alias to point to previous version
 aws lambda update-alias \
-  --function-name persian-rhymes-skill \
+  --function-name persian-melody-skill \
   --name live \
   --function-version 5  # Previous working version
 
@@ -473,7 +473,7 @@ echo "✓ Rolled back to version 5"
 
 ```bash
 #!/bin/bash
-FUNCTION=persian-rhymes-skill
+FUNCTION=persian-melody-skill
 ALIAS=live
 
 # Get current version
@@ -540,12 +540,12 @@ jobs:
 
       - run: |
           aws lambda update-function-code \
-            --function-name persian-rhymes-skill \
+            --function-name persian-melody-skill \
             --zip-file fileb://deployment.zip
 
       - run: |
           aws lambda update-function-configuration \
-            --function-name persian-rhymes-skill \
+            --function-name persian-melody-skill \
             --environment Variables='{
               CATALOG_SOURCE_TYPE=s3,
               CATALOG_S3_BUCKET=prod-catalog,
@@ -606,5 +606,5 @@ Solution:
 For more help, check CloudWatch Logs:
 
 ```bash
-aws logs tail /aws/lambda/persian-rhymes-skill --follow --format short
+aws logs tail /aws/lambda/persian-melody-skill --follow --format short
 ```

@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "persian rhymes",
+      "invocationName": "persian melody",
       "intents": [
         {
           "name": "PlaySongIntent",

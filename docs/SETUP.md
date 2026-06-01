@@ -1,6 +1,6 @@
 # Local Development Setup
 
-Complete guide for setting up the Persian Rhymes Alexa Skill for local development and testing.
+Complete guide for setting up the Persian melody Alexa Skill for local development and testing.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Complete guide for setting up the Persian Rhymes Alexa Skill for local developme
 
 ```bash
 git clone <repository-url>
-cd persian-rhymes
+cd persian-melody
 ```
 
 ### 2. Install Node.js (if not already installed)
@@ -84,7 +84,7 @@ CATALOG_SOURCE_TYPE=http
 CATALOG_HTTP_URL=https://your-catalog-endpoint.com/catalog.json
 
 # Playback Configuration
-PLAYBACK_TOKEN_PREFIX=persian-rhymes
+PLAYBACK_TOKEN_PREFIX=persian-melody
 DEFAULT_LOCALE=en-US
 
 # Logging
@@ -178,14 +178,14 @@ For S3 source, create a bucket and upload catalog.json:
 
 ```bash
 # Create S3 bucket
-aws s3 mb s3://persian-rhymes-catalog
+aws s3 mb s3://persian-melody-catalog
 
 # Upload catalog
-aws s3 cp catalog.json s3://persian-rhymes-catalog/catalog.json
+aws s3 cp catalog.json s3://persian-melody-catalog/catalog.json
 
 # Configure access
 export CATALOG_SOURCE_TYPE=s3
-export CATALOG_S3_BUCKET=persian-rhymes-catalog
+export CATALOG_S3_BUCKET=persian-melody-catalog
 export CATALOG_S3_KEY=catalog.json
 ```
 
@@ -194,7 +194,7 @@ Ensure your IAM role has `s3:GetObject` permission (see [INFRASTRUCTURE.md](./IN
 ## Project Structure Overview
 
 ```
-persian-rhymes/
+persian-melody/
 ├── src/                           # Source code
 │   ├── index.js                   # Skill entry point
 │   ├── config/                    # Configuration
@@ -337,7 +337,7 @@ npm install
 
 ## Next Steps
 
-1. **Review Specifications**: Read [specs/](../specs/persian-rhymes-alexa-skill/) for detailed requirements
+1. **Review Specifications**: Read [specs/](../specs/persian-melody-alexa-skill/) for detailed requirements
 2. **Run Tests**: Execute `npm test` to verify setup
 3. **Review Code**: Explore [src/](../src/) to understand architecture
 4. **Configure**: Customize [.env.local](../.env.local) for your environment

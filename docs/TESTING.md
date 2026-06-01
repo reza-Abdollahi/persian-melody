@@ -4,7 +4,7 @@ Complete guide for running tests locally, interpreting results, and writing new 
 
 ## Overview
 
-The Persian Rhymes Alexa Skill uses **Jest** for unit and integration testing with comprehensive coverage of:
+The Persian melody Alexa Skill uses **Jest** for unit and integration testing with comprehensive coverage of:
 
 - **Unit Tests**: Individual component behavior
 - **Integration Tests**: End-to-end request flows
