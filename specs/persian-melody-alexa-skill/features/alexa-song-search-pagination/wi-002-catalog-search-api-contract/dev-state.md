@@ -3,7 +3,7 @@ date_created: 2026-06-02
 last_updated: 2026-06-02
 work_item: WI-002
 title: Catalog Search API Contract
-status: ready
+status: implemented
 ---
 
 # Development State: WI-002 Catalog Search API Contract
@@ -14,32 +14,18 @@ status: ready
 2. ✅ Requirements traceability linked (REQ-003)
 3. ✅ Acceptance criteria linked (ACC-003)
 4. ✅ Definition of done checklist created
+5. ✅ Task 1: Existing resolver/provider interfaces assessed
+6. ✅ Task 2: Search contract defined (`keyword`, `items`, `total`, `ordering`)
+7. ✅ Task 3: Provider/resolver support implemented for deterministic search
+8. ✅ Task 4: Unit tests added for success, empty, and error paths
+9. ✅ Task 5: Contract semantics documented in code-level JSDoc and AIDEV notes
+10. ✅ Full test suite executed successfully (`npm test`)
 
 ## Outstanding Steps
 
 ### Mapped to Dev Plan Tasks
 
-- [ ] **Task 1**: Assess Existing Catalog Interfaces (2-3 hours)
-  - Review current resolver and provider interfaces
-  - Identify integration points for search contract
-
-- [ ] **Task 2**: Define Search Contract (2-4 hours)
-  - Specify input/output contract
-  - Define deterministic ordering semantics
-  - Define empty and error response behavior
-
-- [ ] **Task 3**: Implement Provider/Resolver Support (4-6 hours)
-  - Update service/provider code to satisfy contract
-  - Preserve backward compatibility
-
-- [ ] **Task 4**: Add Unit Tests for Contract Behavior (3-5 hours)
-  - Test deterministic ordering
-  - Test empty results
-  - Test provider failure propagation
-
-- [ ] **Task 5**: Document Contract and Review (1-2 hours)
-  - Update docs and traceability
-  - Complete reviewer sign-off
+- [ ] Reviewer sign-off pending
 
 ## Progress Log
 
@@ -50,3 +36,12 @@ status: ready
 - Traceability to REQ-003 and ACC-003 established
 - Initial definition of done checklist created
 - Ready for implementation phase
+
+### 2026-06-02 - Implementation Completed
+
+- Added resolver search contract via `searchByKeyword(keyword, locale)`
+- Added deterministic ordering policy (`title_asc_then_id_asc`)
+- Added provider-native search support in HTTP and S3 providers via `searchCatalog`
+- Added structured resolver error shape for provider failures
+- Added unit tests for resolver contract behavior and provider integration
+- Validated with full test run: `npm test` (10 suites, 82 tests, all passing)

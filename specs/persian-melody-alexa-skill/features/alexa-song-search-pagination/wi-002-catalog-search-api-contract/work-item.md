@@ -115,12 +115,12 @@ Core deliverables include:
 
 ## Definition of Done
 
-- [ ] Search contract implemented and documented
-- [ ] Ordered deterministic results validated by tests
-- [ ] Response includes list plus total count
-- [ ] Empty-result path returns structured zero-match response
-- [ ] Failure path returns structured error context
-- [ ] Existing catalog flows remain functional
+- [x] Search contract implemented and documented
+- [x] Ordered deterministic results validated by tests
+- [x] Response includes list plus total count
+- [x] Empty-result path returns structured zero-match response
+- [x] Failure path returns structured error context
+- [x] Existing catalog flows remain functional
 - [ ] Code review approved
 
 ## Notes & Open Questions

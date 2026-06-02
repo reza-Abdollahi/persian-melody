@@ -92,6 +92,35 @@ class S3CatalogProvider {
   }
 
   /**
+   * Searches the catalog by keyword and returns contract-compliant results.
+   *
+   * AIDEV-NOTE: WI-002 provider search contract returns deterministic ordering
+   * and total count so handlers can page without re-querying provider state.
+   *
+   * @param {string} keyword - Raw or normalized keyword
+   * @param {string|null} locale - Optional locale filter
+   * @returns {Promise<Object>} Search contract payload
+   * @returns {string} returns.keyword - Normalized keyword
+   * @returns {SongCatalogEntry[]} returns.items - Deterministically ordered matches
+   * @returns {number} returns.total - Match count
+   * @returns {string} returns.ordering - Ordering basis used
+   */
+  async searchCatalog(keyword, locale = null) {
+    const normalizedKeyword = this.normalizeKeyword(keyword);
+    const catalog = await this.getCatalog(locale);
+    const items = this.sortSearchResults(
+      this.filterCatalogByKeyword(catalog, normalizedKeyword),
+    );
+
+    return {
+      keyword: normalizedKeyword,
+      items,
+      total: items.length,
+      ordering: "title_asc_then_id_asc",
+    };
+  }
+
+  /**
    * Filters catalog by locale if specified
    *
    * @param {SongCatalogEntry[]} catalog - Full catalog
@@ -125,6 +154,71 @@ class S3CatalogProvider {
     }
 
     return null;
+  }
+
+  /**
+   * Normalizes keyword for matching semantics.
+   *
+   * @param {string} keyword - Raw keyword
+   * @returns {string} Normalized keyword
+   * @private
+   */
+  normalizeKeyword(keyword) {
+    return String(keyword || "").trim().toLowerCase();
+  }
+
+  /**
+   * Filters active catalog entries that contain all keyword tokens.
+   *
+   * @param {SongCatalogEntry[]} catalog - Source entries
+   * @param {string} normalizedKeyword - Normalized keyword
+   * @returns {SongCatalogEntry[]} Matching entries
+   * @private
+   */
+  filterCatalogByKeyword(catalog, normalizedKeyword) {
+    if (!normalizedKeyword) {
+      return [];
+    }
+
+    const tokens = normalizedKeyword.split(/\s+/).filter(Boolean);
+    return catalog.filter((entry) => {
+      if (!entry || entry.isActive === false) {
+        return false;
+      }
+
+      const searchable = [entry.title, ...(entry.aliases || [])]
+        .filter(Boolean)
+        .map((value) => String(value).trim().toLowerCase());
+
+      return tokens.every((token) =>
+        searchable.some((value) => value.includes(token)),
+      );
+    });
+  }
+
+  /**
+   * Applies deterministic sort order to search results.
+   *
+   * @param {SongCatalogEntry[]} items - Matching entries
+   * @returns {SongCatalogEntry[]} Stable ordered entries
+   * @private
+   */
+  sortSearchResults(items) {
+    return [...items].sort((left, right) => {
+      const leftTitle = String(left.title || "").trim().toLowerCase();
+      const rightTitle = String(right.title || "").trim().toLowerCase();
+      const titleComparison = leftTitle.localeCompare(rightTitle, "en", {
+        sensitivity: "base",
+      });
+
+      if (titleComparison !== 0) {
+        return titleComparison;
+      }
+
+      return String(left.id || "").localeCompare(String(right.id || ""), "en", {
+        sensitivity: "base",
+      });
+    });
   }
 
   /**

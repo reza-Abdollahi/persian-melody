@@ -115,4 +115,72 @@ describe("CatalogResolver", () => {
       await expect(resolver.resolve("Any Song", "en-US")).rejects.toThrow();
     });
   });
+
+  describe("searchByKeyword", () => {
+    it("returns ordered contract payload with total for paging", async () => {
+      mockProvider.searchCatalog = jest.fn().mockResolvedValue({
+        items: [
+          mockCatalog[1],
+          mockCatalog[0],
+        ],
+      });
+
+      const result = await resolver.searchByKeyword("  LALAEI  ", "fa-IR");
+
+      expect(result.keyword).toBe("lalaei");
+      expect(result.total).toBe(2);
+      expect(result.ordering).toBe("title_asc_then_id_asc");
+      expect(result.items.map((item) => item.id)).toEqual(["song-001", "song-002"]);
+      expect(result.latencyMs).toBeGreaterThanOrEqual(0);
+    });
+
+    it("returns empty contract payload when keyword is blank", async () => {
+      const result = await resolver.searchByKeyword("   ", "en-US");
+
+      expect(result).toMatchObject({
+        keyword: "",
+        items: [],
+        total: 0,
+        ordering: "title_asc_then_id_asc",
+      });
+      expect(mockProvider.getCatalog).not.toHaveBeenCalled();
+    });
+
+    it("falls back to catalog filtering when provider lacks searchCatalog", async () => {
+      delete mockProvider.searchCatalog;
+
+      const result = await resolver.searchByKeyword("sleep", "en-US");
+
+      expect(result.total).toBe(1);
+      expect(result.items[0].id).toBe("song-002");
+    });
+
+    it("throws structured error for provider failures", async () => {
+      mockProvider.searchCatalog = jest.fn().mockRejectedValue(new Error("upstream timeout"));
+
+      await expect(resolver.searchByKeyword("sleep", "en-US")).rejects.toMatchObject({
+        name: "CatalogSearchError",
+        code: "CATALOG_SEARCH_PROVIDER_FAILURE",
+        context: {
+          operation: "searchByKeyword",
+          keyword: "sleep",
+          locale: "en-US",
+        },
+      });
+    });
+
+    it("returns deterministic order for repeated identical searches", async () => {
+      mockProvider.searchCatalog = jest.fn().mockResolvedValue({
+        items: [
+          mockCatalog[1],
+          mockCatalog[0],
+        ],
+      });
+
+      const first = await resolver.searchByKeyword("song", "en-US");
+      const second = await resolver.searchByKeyword("song", "en-US");
+
+      expect(first.items.map((item) => item.id)).toEqual(second.items.map((item) => item.id));
+    });
+  });
 });
