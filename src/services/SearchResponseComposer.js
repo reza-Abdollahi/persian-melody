@@ -89,6 +89,49 @@ class SearchResponseComposer {
   }
 
   /**
+   * Composes next-page (continuation) spoken output from a pre-computed slice.
+   *
+   * AIDEV-NOTE: WI-004 re-uses the same numbered-list format as the first page
+   * so the listener hears a consistent voice experience across all pages.
+   *
+   * @param {Object} options - Composer options
+   * @param {string} options.keyword - Normalized keyword
+   * @param {Object[]} options.pageItems - Ordered slice of items for this page
+   * @param {number} options.newOffset - Offset after consuming this page
+   * @param {number} options.total - Total match count
+   * @param {string} options.locale - Locale code
+   * @returns {{speech: string, reprompt: string, hasMore: boolean, pageItems: Object[], nextOffset: number}}
+   *   Next-page response payload
+   */
+  composeNextPageResponse(options = {}) {
+    const locale = options.locale || "en-US";
+    const pageItems = Array.isArray(options.pageItems) ? options.pageItems : [];
+    const newOffset = Number.isFinite(options.newOffset) ? options.newOffset : pageItems.length;
+    const total = Number.isFinite(options.total) ? options.total : newOffset;
+    const messages = this.getLocaleMessages(locale);
+    const hasMore = newOffset < total;
+
+    const listItems = pageItems
+      .map((item, index) => `${index + 1}. ${item.title}`)
+      .join(". ");
+
+    const speechParts = [listItems];
+    if (hasMore) {
+      speechParts.push(messages.continuationPrompt);
+    } else {
+      speechParts.push(messages.donePrompt);
+    }
+
+    return {
+      speech: speechParts.filter(Boolean).join(" "),
+      reprompt: hasMore ? messages.continuationPrompt : messages.donePrompt,
+      hasMore,
+      pageItems,
+      nextOffset: newOffset,
+    };
+  }
+
+  /**
    * Composes first-page spoken output and conditional continuation prompt.
    *
    * @param {Object} options - Composer options

@@ -93,7 +93,10 @@ function createSkill() {
     catalogResolver,
     telemetry,
   });
-  const nextPageHandler = new NextPageIntentHandler();
+  const nextPageHandler = new NextPageIntentHandler({
+    catalogResolver,
+    telemetry,
+  });
 
   const launchHandler = new LaunchRequestHandler();
   const helpHandler = new HelpIntentHandler();

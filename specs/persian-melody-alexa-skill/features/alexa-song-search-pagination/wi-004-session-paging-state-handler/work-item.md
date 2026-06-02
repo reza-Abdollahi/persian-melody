@@ -1,7 +1,7 @@
 ---
 id: WI-004
 title: Session Paging State Handler
-status: ready
+status: implemented-awaiting-review
 date_created: 2026-06-02
 date_target_start:
 owner:
@@ -115,12 +115,12 @@ Core deliverables include:
 
 ## Definition of Done
 
-- [ ] Paging state persisted after first-page response
-- [ ] Next-page requests return non-overlapping next results
-- [ ] Ordering remains deterministic across pages
-- [ ] Offset updates correctly after each page
-- [ ] Missing/invalid state path handled gracefully
-- [ ] Unit/integration tests added and passing
+- [x] Paging state persisted after first-page response
+- [x] Next-page requests return non-overlapping next results
+- [x] Ordering remains deterministic across pages
+- [x] Offset updates correctly after each page
+- [x] Missing/invalid state path handled gracefully
+- [x] Unit/integration tests added and passing
 - [ ] Code review approved
 
 ## Notes & Open Questions
