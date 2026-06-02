@@ -89,7 +89,10 @@ function createSkill() {
     responseBuilder,
     telemetry,
   });
-  const searchSongHandler = new SearchSongIntentHandler();
+  const searchSongHandler = new SearchSongIntentHandler({
+    catalogResolver,
+    telemetry,
+  });
   const nextPageHandler = new NextPageIntentHandler();
 
   const launchHandler = new LaunchRequestHandler();

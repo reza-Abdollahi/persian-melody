@@ -1,7 +1,7 @@
 ---
 id: WI-003
 title: First-Page Response Composer
-status: ready
+status: completed
 date_created: 2026-06-02
 date_target_start:
 owner:
@@ -115,12 +115,12 @@ Core deliverables include:
 
 ## Definition of Done
 
-- [ ] First-page output limited to max five items
-- [ ] Spoken formatting is consistent and concise
-- [ ] Continuation prompt included only when unseen results remain
-- [ ] No continuation prompt when total <= five
-- [ ] Ordering preserved from search contract
-- [ ] Unit/integration tests added and passing
+- [x] First-page output limited to max five items
+- [x] Spoken formatting is consistent and concise
+- [x] Continuation prompt included only when unseen results remain
+- [x] No continuation prompt when total <= five
+- [x] Ordering preserved from search contract
+- [x] Unit/integration tests added and passing
 - [ ] Code review approved
 
 ## Notes & Open Questions
