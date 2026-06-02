@@ -38,7 +38,37 @@ class CancelAndStopIntentHandler {
   }
 
   /**
-   * Handles the cancel/stop request
+   * Clears active search paging state from session attributes.
+   *
+   * @param {Object} handlerInput - Alexa handler input
+   * @returns {boolean} True if paging state was active and is now cleared
+   */
+  clearSearchPagingState(handlerInput) {
+    const attributesManager = handlerInput.attributesManager;
+    if (!attributesManager || typeof attributesManager.getSessionAttributes !== "function") {
+      return false;
+    }
+
+    const sessionAttributes = attributesManager.getSessionAttributes() || {};
+    const hadActivePaging = Boolean(
+      sessionAttributes.searchPaging && sessionAttributes.searchPaging.keyword,
+    );
+
+    if (typeof attributesManager.setSessionAttributes === "function") {
+      attributesManager.setSessionAttributes({
+        ...sessionAttributes,
+        searchPaging: null,
+      });
+    }
+
+    return hadActivePaging;
+  }
+
+  /**
+  * Handles cancel/stop/pause/resume requests.
+  *
+  * WI-005 behavior: if an active paged-search context exists and the user
+  * issues cancel or stop, the paging state is cleared immediately.
    *
    * @param {Object} handlerInput - Alexa handler input
    * @returns {Object} Goodbye response
@@ -51,6 +81,24 @@ class CancelAndStopIntentHandler {
 
     if (intentName === "AMAZON.ResumeIntent") {
       return this.handleResumeIntent(handlerInput, context, locale);
+    }
+
+    const hadActivePaging = this.clearSearchPagingState(handlerInput);
+
+    if (
+      hadActivePaging
+      && (intentName === "AMAZON.CancelIntent" || intentName === "AMAZON.StopIntent")
+    ) {
+      const pagingStopMessages = {
+        "en-US": "Okay, I stopped the search paging.",
+        "fa-IR": "باشه، صفحه‌بندی جستجو را متوقف کردم.",
+      };
+
+      const pagingStopText = pagingStopMessages[locale] || pagingStopMessages["en-US"];
+      return handlerInput.responseBuilder
+        .speak(pagingStopText)
+        .withShouldEndSession(true)
+        .getResponse();
     }
 
     // During audio playback Alexa can route "stop" to AMAZON.PauseIntent.

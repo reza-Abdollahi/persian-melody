@@ -94,6 +94,17 @@ class SearchSongIntentHandler {
           locale,
         });
 
+        const attributesManager = handlerInput.attributesManager;
+        if (attributesManager && typeof attributesManager.getSessionAttributes === "function") {
+          const sessionAttributes = attributesManager.getSessionAttributes() || {};
+          if (typeof attributesManager.setSessionAttributes === "function") {
+            attributesManager.setSessionAttributes({
+              ...sessionAttributes,
+              searchPaging: null,
+            });
+          }
+        }
+
         if (this.telemetry && typeof this.telemetry.logOutcome === "function") {
           this.telemetry.logOutcome("search_no_results", {
             requestId,

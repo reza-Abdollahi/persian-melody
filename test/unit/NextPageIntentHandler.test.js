@@ -91,6 +91,29 @@ describe("NextPageIntentHandler", () => {
     expect(catalogResolver.searchByKeyword).not.toHaveBeenCalled();
   });
 
+  it("announces completion and clears paging state when results are already exhausted", async () => {
+    const input = makeHandlerInput({
+      searchPaging: {
+        keyword: "relax",
+        offset: 8,
+        pageSize: 5,
+        total: 8,
+        ordering: "title_asc_then_id_asc",
+      },
+    });
+
+    const response = await handler.handle(input);
+
+    expect(response.spoken).toMatch(/all( the)? results|complete|no more/i);
+    expect(response.spoken).not.toMatch(/next page/i);
+    expect(catalogResolver.searchByKeyword).not.toHaveBeenCalled();
+    expect(input.attributesManager.setSessionAttributes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        searchPaging: null,
+      }),
+    );
+  });
+
   it("returns next-page results and continuation prompt when more items remain", async () => {
     // Total 8, first page consumed offset 0-4, next page at offset 5 → 3 more items, none remaining after
     const input = makeHandlerInput({

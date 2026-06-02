@@ -1,7 +1,7 @@
 ---
 id: WI-005
 title: Termination and Edge Cases
-status: ready
+status: implemented-awaiting-review
 date_created: 2026-06-02
 date_target_start:
 owner:
@@ -116,12 +116,12 @@ Core deliverables include:
 
 ## Definition of Done
 
-- [ ] Stop/cancel intents terminate paging reliably
-- [ ] Exhausted-results path announces completion and stops loop
-- [ ] No-results path provides clear message
-- [ ] Terminal outcomes clear/disable active paging context
-- [ ] Edge-case tests added and passing
-- [ ] Existing global stop/cancel behavior remains intact
+- [x] Stop/cancel intents terminate paging reliably
+- [x] Exhausted-results path announces completion and stops loop
+- [x] No-results path provides clear message
+- [x] Terminal outcomes clear/disable active paging context
+- [x] Edge-case tests added and passing
+- [x] Existing global stop/cancel behavior remains intact
 - [ ] Code review approved
 
 ## Notes & Open Questions

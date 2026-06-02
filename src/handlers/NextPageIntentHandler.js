@@ -42,6 +42,26 @@ class NextPageIntentHandler {
   }
 
   /**
+   * Clears active search paging state from session attributes.
+   *
+   * @param {Object} handlerInput - Alexa handler input
+   */
+  clearSearchPagingState(handlerInput) {
+    const attributesManager = handlerInput.attributesManager;
+    if (!attributesManager || typeof attributesManager.getSessionAttributes !== "function") {
+      return;
+    }
+
+    const sessionAttributes = attributesManager.getSessionAttributes() || {};
+    if (typeof attributesManager.setSessionAttributes === "function") {
+      attributesManager.setSessionAttributes({
+        ...sessionAttributes,
+        searchPaging: null,
+      });
+    }
+  }
+
+  /**
    * Handles next-page requests using stored session paging state.
    *
    * Session state contract (written by WI-003):
@@ -81,6 +101,29 @@ class NextPageIntentHandler {
     let { offset } = pagingState;
     offset = Number.isFinite(offset) ? offset : 0;
 
+    if (Number.isFinite(total) && offset >= total) {
+      this.clearSearchPagingState(handlerInput);
+      const exhaustedResponse = this.searchResponseComposer.composeExhaustedResultsResponse({
+        locale,
+      });
+
+      if (this.telemetry && typeof this.telemetry.logOutcome === "function") {
+        this.telemetry.logOutcome("search_exhausted", {
+          requestId,
+          intentName: "NextPageIntent",
+          locale,
+          keyword,
+          total,
+          offset,
+        });
+      }
+
+      return handlerInput.responseBuilder
+        .speak(exhaustedResponse.speech)
+        .reprompt(exhaustedResponse.reprompt)
+        .getResponse();
+    }
+
     if (!this.catalogResolver || typeof this.catalogResolver.searchByKeyword !== "function") {
       const fallback = "Search is temporarily unavailable. Please try again shortly.";
       return handlerInput.responseBuilder.speak(fallback).reprompt(fallback).getResponse();
@@ -91,6 +134,30 @@ class NextPageIntentHandler {
 
       // Slice the next page from the already-ordered result set
       const pageItems = searchResult.items.slice(offset, offset + pageSize);
+
+      if (pageItems.length === 0) {
+        this.clearSearchPagingState(handlerInput);
+        const exhaustedResponse = this.searchResponseComposer.composeExhaustedResultsResponse({
+          locale,
+        });
+
+        if (this.telemetry && typeof this.telemetry.logOutcome === "function") {
+          this.telemetry.logOutcome("search_exhausted", {
+            requestId,
+            intentName: "NextPageIntent",
+            locale,
+            keyword,
+            total: total || searchResult.total || 0,
+            offset,
+          });
+        }
+
+        return handlerInput.responseBuilder
+          .speak(exhaustedResponse.speech)
+          .reprompt(exhaustedResponse.reprompt)
+          .getResponse();
+      }
+
       const newOffset = offset + pageItems.length;
 
       // Advance session paging state
@@ -106,6 +173,10 @@ class NextPageIntentHandler {
       }
 
       const hasMore = newOffset < (total || searchResult.total || 0);
+
+      if (!hasMore) {
+        this.clearSearchPagingState(handlerInput);
+      }
       const composed = this.searchResponseComposer.composeNextPageResponse({
         keyword,
         pageItems,

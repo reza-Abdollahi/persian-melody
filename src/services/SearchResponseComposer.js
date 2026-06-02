@@ -22,6 +22,8 @@ class SearchResponseComposer {
         missingKeyword: "What keyword should I search for?",
         noResults: "I could not find any songs for {keyword}. Please try another keyword.",
         noResultsReprompt: "Try another keyword to search for songs.",
+        exhaustedResults: "That is all the results for this search.",
+        exhaustedReprompt: "You can say another keyword to search again.",
         firstPageLead: "I found {total} songs for {keyword}.",
         listLead: "Here are the first {count}:",
         continuationPrompt: "Would you like to hear the next page?",
@@ -31,6 +33,8 @@ class SearchResponseComposer {
         missingKeyword: "چه کلمه‌ای را جستجو کنم؟",
         noResults: "برای {keyword} آهنگی پیدا نکردم. لطفاً یک کلمه دیگر امتحان کنید.",
         noResultsReprompt: "یک کلمه دیگر برای جستجو بگویید.",
+        exhaustedResults: "نتایج این جستجو تمام شد.",
+        exhaustedReprompt: "اگر خواستید، یک کلمه دیگر برای جستجو بگویید.",
         firstPageLead: "برای {keyword} تعداد {total} آهنگ پیدا کردم.",
         listLead: "پنج مورد اول این‌ها هستند:",
         continuationPrompt: "مایلید صفحه بعد را هم بشنوید؟",
@@ -85,6 +89,25 @@ class SearchResponseComposer {
       pageItems: [],
       pageSize: this.pageSize,
       nextOffset: 0,
+    };
+  }
+
+  /**
+   * Composes an explicit exhausted-results response for terminal paging paths.
+   *
+   * @param {Object} options - Composer options
+   * @param {string} options.locale - Locale code
+   * @returns {{speech: string, reprompt: string, hasMore: boolean}}
+   *   Exhausted-results response payload
+   */
+  composeExhaustedResultsResponse(options = {}) {
+    const locale = options.locale || "en-US";
+    const messages = this.getLocaleMessages(locale);
+
+    return {
+      speech: messages.exhaustedResults,
+      reprompt: messages.exhaustedReprompt,
+      hasMore: false,
     };
   }
 

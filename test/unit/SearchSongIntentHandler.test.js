@@ -175,8 +175,20 @@ describe("SearchSongIntentHandler", () => {
     expect(response.reprompt).toMatch(/another keyword/i);
   });
 
-  it("returns a clear no-results response when search has no matches", async () => {
-    const input = makeHandlerInput({ keyword: "nomatch" });
+  it("returns a clear no-results response and clears stale paging state", async () => {
+    const input = makeHandlerInput({
+      keyword: "nomatch",
+      sessionAttributes: {
+        searchPaging: {
+          keyword: "old",
+          offset: 5,
+          pageSize: 5,
+          total: 9,
+          ordering: "title_asc_then_id_asc",
+        },
+        preservedAttribute: "keep-me",
+      },
+    });
     catalogResolver.searchByKeyword.mockResolvedValue({
       keyword: "nomatch",
       items: [],
@@ -189,6 +201,11 @@ describe("SearchSongIntentHandler", () => {
 
     expect(response.spoken).toMatch(/could not find any songs/i);
     expect(response.reprompt).toMatch(/try another keyword/i);
-    expect(input.attributesManager.setSessionAttributes).not.toHaveBeenCalled();
+    expect(input.attributesManager.setSessionAttributes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        preservedAttribute: "keep-me",
+        searchPaging: null,
+      }),
+    );
   });
 });
