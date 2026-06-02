@@ -21,6 +21,46 @@
           ]
         },
         {
+          "name": "SearchSongIntent",
+          "slots": [
+            {
+              "name": "keyword",
+              "type": "AMAZON.SearchQuery",
+              "samples": []
+            }
+          ],
+          "samples": [
+            "search for {keyword}",
+            "find songs with {keyword}",
+            "show songs about {keyword}",
+            "look up songs with {keyword}",
+            "search songs for {keyword}",
+            "find music with {keyword}",
+            "show me songs with {keyword}",
+            "play songs with {keyword}",
+            "search music for {keyword}",
+            "find {keyword} songs",
+            "can you search for {keyword}"
+          ]
+        },
+        {
+          "name": "NextPageIntent",
+          "slots": [],
+          "samples": [
+            "next",
+            "next page",
+            "show more",
+            "continue",
+            "more results",
+            "read more",
+            "go on",
+            "keep going",
+            "show next",
+            "next results",
+            "continue listing"
+          ]
+        },
+        {
           "name": "AMAZON.HelpIntent",
           "samples": []
         },

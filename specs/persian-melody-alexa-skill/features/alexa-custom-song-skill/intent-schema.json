@@ -10,6 +10,19 @@
       ]
     },
     {
+      "name": "SearchSongIntent",
+      "slots": [
+        {
+          "name": "keyword",
+          "type": "AMAZON.SearchQuery"
+        }
+      ]
+    },
+    {
+      "name": "NextPageIntent",
+      "slots": []
+    },
+    {
       "name": "AMAZON.HelpIntent",
       "slots": []
     },
