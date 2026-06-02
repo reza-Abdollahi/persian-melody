@@ -26,6 +26,8 @@ const Telemetry = require("./telemetry/Telemetry");
 
 // Handlers
 const PlaySongIntentHandler = require("./handlers/PlaySongIntentHandler");
+const SearchSongIntentHandler = require("./handlers/SearchSongIntentHandler");
+const NextPageIntentHandler = require("./handlers/NextPageIntentHandler");
 const LaunchRequestHandler = require("./handlers/LaunchRequestHandler");
 const HelpIntentHandler = require("./handlers/HelpIntentHandler");
 const LoopIntentHandler = require("./handlers/LoopIntentHandler");
@@ -87,6 +89,8 @@ function createSkill() {
     responseBuilder,
     telemetry,
   });
+  const searchSongHandler = new SearchSongIntentHandler();
+  const nextPageHandler = new NextPageIntentHandler();
 
   const launchHandler = new LaunchRequestHandler();
   const helpHandler = new HelpIntentHandler();
@@ -115,6 +119,8 @@ function createSkill() {
   const skill = SkillBuilders.custom()
     .addRequestHandlers(
       launchHandler,
+      searchSongHandler,
+      nextPageHandler,
       playSongHandler,
       helpHandler,
       loopHandler,

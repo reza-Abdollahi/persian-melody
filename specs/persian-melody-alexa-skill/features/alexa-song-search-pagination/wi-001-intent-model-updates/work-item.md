@@ -108,13 +108,13 @@ This work item defines and implements the Alexa interaction model updates requir
 
 ## Definition of Done
 
-- [ ] SearchSong intent added with keyword slot
-- [ ] NextPage intent added with no required slots
-- [ ] At least 10 sample utterances per intent
-- [ ] Interaction model schema is valid (passes AWS schema validator)
-- [ ] No conflicts with existing intents
-- [ ] Backward compatibility confirmed
-- [ ] Documentation updated with intent details
+- [x] SearchSong intent added with keyword slot
+- [x] NextPage intent added with no required slots
+- [x] At least 10 sample utterances per intent
+- [x] Interaction model schema is valid (JSON parse + contract validation; AWS console validation pending deployment step)
+- [x] No conflicts with existing intents
+- [x] Backward compatibility confirmed
+- [x] Documentation updated with intent details
 - [ ] Code review approved by tech lead
 
 ## Notes & Open Questions
