@@ -112,6 +112,14 @@ describe("NextPageIntentHandler", () => {
         searchPaging: null,
       }),
     );
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_exhausted",
+      expect.objectContaining({
+        intentName: "NextPageIntent",
+        keyword: "relax",
+        total: 8,
+      }),
+    );
   });
 
   it("returns next-page results and continuation prompt when more items remain", async () => {
@@ -202,6 +210,14 @@ describe("NextPageIntentHandler", () => {
     expect(input.attributesManager.setSessionAttributes).toHaveBeenCalledWith(
       expect.objectContaining({
         searchPaging: expect.objectContaining({ offset: 10, total: 12 }),
+      }),
+    );
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_continued",
+      expect.objectContaining({
+        intentName: "NextPageIntent",
+        keyword: "night",
+        nextOffset: 10,
       }),
     );
   });

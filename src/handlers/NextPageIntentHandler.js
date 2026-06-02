@@ -197,6 +197,17 @@ class NextPageIntentHandler {
           hasMore,
           latencyMs: searchResult.latencyMs || 0,
         });
+
+        if (hasMore) {
+          this.telemetry.logOutcome("search_continued", {
+            requestId,
+            intentName: "NextPageIntent",
+            locale,
+            keyword,
+            total: total || searchResult.total || 0,
+            nextOffset: newOffset,
+          });
+        }
       }
 
       return handlerInput.responseBuilder

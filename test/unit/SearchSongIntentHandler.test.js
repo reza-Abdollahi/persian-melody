@@ -149,6 +149,21 @@ describe("SearchSongIntentHandler", () => {
         }),
       }),
     );
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_received",
+      expect.objectContaining({
+        intentName: "SearchSongIntent",
+        keyword: "relax",
+      }),
+    );
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_page_served",
+      expect.objectContaining({
+        intentName: "SearchSongIntent",
+        keyword: "relax",
+        hasMore: true,
+      }),
+    );
   });
 
   it("returns at most five songs without continuation prompt when total is five", async () => {
@@ -205,6 +220,14 @@ describe("SearchSongIntentHandler", () => {
       expect.objectContaining({
         preservedAttribute: "keep-me",
         searchPaging: null,
+      }),
+    );
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_no_results",
+      expect.objectContaining({
+        intentName: "SearchSongIntent",
+        keyword: "nomatch",
+        total: 0,
       }),
     );
   });

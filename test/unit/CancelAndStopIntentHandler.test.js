@@ -71,9 +71,15 @@ function makeHandlerInput({
 
 describe("CancelAndStopIntentHandler", () => {
   let handler;
+  let telemetry;
 
   beforeEach(() => {
-    handler = new CancelAndStopIntentHandler();
+    telemetry = {
+      logOutcome: jest.fn(),
+      logError: jest.fn(),
+    };
+
+    handler = new CancelAndStopIntentHandler({ telemetry });
   });
 
   it("canHandle returns true for cancel and stop intents", () => {
@@ -104,6 +110,13 @@ describe("CancelAndStopIntentHandler", () => {
       }),
     );
     expect(response.spoken).toMatch(/stop|cancel|done/i);
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_stopped_by_user",
+      expect.objectContaining({
+        intentName: "AMAZON.StopIntent",
+        keyword: "relax",
+      }),
+    );
   });
 
   it("clears active paging state on cancel intent and ends the session", () => {
@@ -127,6 +140,13 @@ describe("CancelAndStopIntentHandler", () => {
       }),
     );
     expect(response.shouldEndSession).toBe(true);
+    expect(telemetry.logOutcome).toHaveBeenCalledWith(
+      "search_stopped_by_user",
+      expect.objectContaining({
+        intentName: "AMAZON.CancelIntent",
+        keyword: "relax",
+      }),
+    );
   });
 
   it("preserves existing playback stop behavior when no paging state exists", () => {

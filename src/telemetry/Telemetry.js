@@ -25,6 +25,12 @@ class Telemetry {
       "skill.playback.started.count": 0,
       "skill.playback.not_found.count": 0,
       "skill.playback.failed.count": 0,
+      "skill.search.received.count": 0,
+      "skill.search.no_results.count": 0,
+      "skill.search.page_served.count": 0,
+      "skill.search.continued.count": 0,
+      "skill.search.stopped_by_user.count": 0,
+      "skill.search.exhausted.count": 0,
     };
   }
 
@@ -113,6 +119,12 @@ class Telemetry {
       playback_started: "skill.playback.started.count",
       song_not_found: "skill.playback.not_found.count",
       request_failed: "skill.playback.failed.count",
+      search_received: "skill.search.received.count",
+      search_no_results: "skill.search.no_results.count",
+      search_page_served: "skill.search.page_served.count",
+      search_continued: "skill.search.continued.count",
+      search_stopped_by_user: "skill.search.stopped_by_user.count",
+      search_exhausted: "skill.search.exhausted.count",
     };
 
     const counter = counterMap[outcome];

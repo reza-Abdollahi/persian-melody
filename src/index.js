@@ -107,6 +107,7 @@ function createSkill() {
   const cancelStopHandler = new CancelAndStopIntentHandler({
     catalogProvider,
     playbackService,
+    telemetry,
   });
   const sessionEndedHandler = new SessionEndedRequestHandler();
   const errorHandler = new ErrorHandler();

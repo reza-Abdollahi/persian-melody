@@ -1,7 +1,7 @@
 ---
 id: WI-006
 title: Observability and Validation
-status: ready
+status: implemented-awaiting-review
 date_created: 2026-06-02
 date_target_start:
 owner:
@@ -115,12 +115,12 @@ Core deliverables include:
 
 ## Definition of Done
 
-- [ ] All required search/paging telemetry outcomes are emitted
-- [ ] Telemetry payload schema is consistent and actionable
-- [ ] No speech-recognition internals are implemented in feature code
-- [ ] No ranking/recommendation logic beyond configured ordering is introduced
-- [ ] Functional plus telemetry tests are added and passing
-- [ ] Traceability for OBS-001/CON-001 to ACC-010/ACC-011 is documented
+- [x] All required search/paging telemetry outcomes are emitted
+- [x] Telemetry payload schema is consistent and actionable
+- [x] No speech-recognition internals are implemented in feature code
+- [x] No ranking/recommendation logic beyond configured ordering is introduced
+- [x] Functional plus telemetry tests are added and passing
+- [x] Traceability for OBS-001/CON-001 to ACC-010/ACC-011 is documented
 - [ ] Code review approved
 
 ## Notes & Open Questions

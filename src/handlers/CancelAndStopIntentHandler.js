@@ -12,10 +12,12 @@ class CancelAndStopIntentHandler {
    * @param {Object} options - Optional dependencies
    * @param {Object} options.catalogProvider - Catalog provider for resume lookup
    * @param {Object} options.playbackService - Playback service for directive/token helpers
+   * @param {Object} options.telemetry - Telemetry service
    */
   constructor(options = {}) {
     this.catalogProvider = options.catalogProvider;
     this.playbackService = options.playbackService;
+    this.telemetry = options.telemetry;
   }
 
   /**
@@ -41,18 +43,19 @@ class CancelAndStopIntentHandler {
    * Clears active search paging state from session attributes.
    *
    * @param {Object} handlerInput - Alexa handler input
-   * @returns {boolean} True if paging state was active and is now cleared
+   * @returns {Object|null} Previous paging state before clearing, or null
    */
   clearSearchPagingState(handlerInput) {
     const attributesManager = handlerInput.attributesManager;
     if (!attributesManager || typeof attributesManager.getSessionAttributes !== "function") {
-      return false;
+      return null;
     }
 
     const sessionAttributes = attributesManager.getSessionAttributes() || {};
-    const hadActivePaging = Boolean(
-      sessionAttributes.searchPaging && sessionAttributes.searchPaging.keyword,
-    );
+    const previousPagingState =
+      sessionAttributes.searchPaging && sessionAttributes.searchPaging.keyword
+        ? { ...sessionAttributes.searchPaging }
+        : null;
 
     if (typeof attributesManager.setSessionAttributes === "function") {
       attributesManager.setSessionAttributes({
@@ -61,7 +64,7 @@ class CancelAndStopIntentHandler {
       });
     }
 
-    return hadActivePaging;
+    return previousPagingState;
   }
 
   /**
@@ -75,6 +78,7 @@ class CancelAndStopIntentHandler {
    */
   handle(handlerInput) {
     const request = handlerInput.requestEnvelope.request;
+    const requestId = handlerInput.requestEnvelope.requestId;
     const context = handlerInput.requestEnvelope.context || {};
     const locale = request.locale || "en-US";
     const intentName = request.intent && request.intent.name;
@@ -83,10 +87,14 @@ class CancelAndStopIntentHandler {
       return this.handleResumeIntent(handlerInput, context, locale);
     }
 
-    const hadActivePaging = this.clearSearchPagingState(handlerInput);
+    const shouldHandlePagingStop =
+      intentName === "AMAZON.CancelIntent" || intentName === "AMAZON.StopIntent";
+    const previousPagingState = shouldHandlePagingStop
+      ? this.clearSearchPagingState(handlerInput)
+      : null;
 
     if (
-      hadActivePaging
+      previousPagingState
       && (intentName === "AMAZON.CancelIntent" || intentName === "AMAZON.StopIntent")
     ) {
       const pagingStopMessages = {
@@ -95,6 +103,18 @@ class CancelAndStopIntentHandler {
       };
 
       const pagingStopText = pagingStopMessages[locale] || pagingStopMessages["en-US"];
+
+      if (this.telemetry && typeof this.telemetry.logOutcome === "function") {
+        this.telemetry.logOutcome("search_stopped_by_user", {
+          requestId,
+          intentName,
+          locale,
+          keyword: previousPagingState.keyword,
+          offset: previousPagingState.offset,
+          total: previousPagingState.total,
+        });
+      }
+
       return handlerInput.responseBuilder
         .speak(pagingStopText)
         .withShouldEndSession(true)
