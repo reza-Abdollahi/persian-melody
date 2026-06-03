@@ -324,6 +324,15 @@ aws lambda update-function-configuration \
   --region "$AWS_REGION"
 ```
 
+**Reusable one-command option:**
+
+```bash
+chmod +x scripts/update-lambda-function.sh
+npm run deploy:update:function
+```
+
+This script requires the Step 2 environment variables and an existing `deployment.zip` from Step 7.
+
 ---
 
 ## Step 9: Add Alexa Trigger Permission

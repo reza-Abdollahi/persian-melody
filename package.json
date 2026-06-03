@@ -11,7 +11,8 @@
     "lint": "eslint src test",
     "start": "node src/index.js",
     "package": "rm -rf dist && mkdir dist && cp -r src package.json dist/ && npm install --omit=dev --prefix dist && cd dist && zip -r ../deployment.zip . && cd .. && rm -rf dist",
-    "predeploy": "npm test"
+    "predeploy": "npm test",
+    "deploy:update:function": "export $(grep -v '^#' .env.local | xargs) && ./scripts/update-lambda-function.sh"
   },
   "dependencies": {
     "ask-sdk-core": "^2.12.0",
