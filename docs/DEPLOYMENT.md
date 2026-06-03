@@ -8,7 +8,7 @@ Before deploying, ensure you have:
 
 1. **AWS Account** with appropriate permissions
 2. **AWS CLI v2** installed and configured
-3. **Node.js 14+** and npm installed
+3. **Node.js 22+** and npm installed
 4. **IAM Role** created for Lambda (see [INFRASTRUCTURE.md](./INFRASTRUCTURE.md))
 5. **Alexa Skill ID** (from Alexa Developer Console)
 6. **Catalog Source** configured (HTTP URL or S3 bucket)
@@ -117,7 +117,7 @@ aws iam attach-role-policy \
 # 3. Create function
 aws lambda create-function \
   --function-name persian-melody-skill \
-  --runtime nodejs18.x \
+  --runtime nodejs22.x \
   --handler src/index.handler \
   --role arn:aws:iam::ACCOUNT_ID:role/lambda-persian-melody-role \
   --timeout 30 \
@@ -517,7 +517,7 @@ jobs:
 
       - uses: actions/setup-node@v3
         with:
-          node-version: "18"
+          node-version: "22"
 
       - run: npm ci
       - run: npm run lint

@@ -20,7 +20,8 @@ class SearchResponseComposer {
     this.messages = {
       "en-US": {
         missingKeyword: "What keyword should I search for?",
-        noResults: "I could not find any songs for {keyword}. Please try another keyword.",
+        noResults:
+          "I could not find any songs for {keyword}. Please try another keyword.",
         noResultsReprompt: "Try another keyword to search for songs.",
         exhaustedResults: "That is all the results for this search.",
         exhaustedReprompt: "You can say another keyword to search again.",
@@ -31,7 +32,8 @@ class SearchResponseComposer {
       },
       "fa-IR": {
         missingKeyword: "چه کلمه‌ای را جستجو کنم؟",
-        noResults: "برای {keyword} آهنگی پیدا نکردم. لطفاً یک کلمه دیگر امتحان کنید.",
+        noResults:
+          "برای {keyword} آهنگی پیدا نکردم. لطفاً یک کلمه دیگر امتحان کنید.",
         noResultsReprompt: "یک کلمه دیگر برای جستجو بگویید.",
         exhaustedResults: "نتایج این جستجو تمام شد.",
         exhaustedReprompt: "اگر خواستید، یک کلمه دیگر برای جستجو بگویید.",
@@ -129,14 +131,16 @@ class SearchResponseComposer {
   composeNextPageResponse(options = {}) {
     const locale = options.locale || "en-US";
     const pageItems = Array.isArray(options.pageItems) ? options.pageItems : [];
-    const newOffset = Number.isFinite(options.newOffset) ? options.newOffset : pageItems.length;
+    const newOffset = Number.isFinite(options.newOffset)
+      ? options.newOffset
+      : pageItems.length;
     const total = Number.isFinite(options.total) ? options.total : newOffset;
     const messages = this.getLocaleMessages(locale);
     const hasMore = newOffset < total;
 
-    const listItems = pageItems
-      .map((item, index) => `${index + 1}. ${item.title}`)
-      .join(". ");
+    const listItems =
+      pageItems.map((item, index) => `${index + 1}. ${item.title}`).join(". ") +
+      ". ";
 
     const speechParts = [listItems];
     if (hasMore) {
@@ -174,14 +178,17 @@ class SearchResponseComposer {
     const pageItems = items.slice(0, this.pageSize);
     const hasMore = total > pageItems.length;
 
-    const listItems = pageItems
-      .map((item, index) => `${index + 1}. ${item.title}`)
-      .join(". ");
+    const listItems =
+      pageItems.map((item, index) => `${index + 1}. ${item.title}`).join(". ") +
+      ". ";
 
     const lead = messages.firstPageLead
       .replace("{total}", String(total))
       .replace("{keyword}", keyword);
-    const listLead = messages.listLead.replace("{count}", String(pageItems.length));
+    const listLead = messages.listLead.replace(
+      "{count}",
+      String(pageItems.length),
+    );
 
     const speechParts = [lead, listLead, listItems];
     if (hasMore) {

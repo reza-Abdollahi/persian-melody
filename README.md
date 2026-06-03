@@ -17,7 +17,7 @@ A Node.js Alexa skill for playing Persian melody and lullabies from a configured
 
 ### Prerequisites
 
-- Node.js 14+
+- Node.js 22+
 - npm or yarn
 - AWS Account with Lambda + IAM permissions
 - Alexa Developer Console account

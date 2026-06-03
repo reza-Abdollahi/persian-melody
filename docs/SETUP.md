@@ -6,7 +6,7 @@ Complete guide for setting up the Persian melody Alexa Skill for local developme
 
 ### System Requirements
 
-- **Node.js**: 14.0.0 or higher
+- **Node.js**: 22.0.0 or higher
 - **npm**: 6.0.0 or higher (or yarn)
 - **OS**: macOS, Linux, or Windows (with WSL2 recommended)
 - **Git**: For version control
@@ -37,15 +37,15 @@ cd persian-melody
 **Using Homebrew (macOS/Linux):**
 
 ```bash
-brew install node@18
+brew install node@22
 ```
 
 **Using nvm (recommended for version management):**
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 18
-nvm use 18
+nvm install 22
+nvm use 22
 ```
 
 **Windows:** Download from [nodejs.org](https://nodejs.org)
@@ -53,7 +53,7 @@ nvm use 18
 ### 3. Verify Installation
 
 ```bash
-node --version    # Should be v14.0.0+
+node --version    # Should be v22.0.0+
 npm --version     # Should be 6.0.0+
 ```
 
@@ -314,9 +314,9 @@ SyntaxError: Unexpected token '?.' (optional chaining)
 **Solution:**
 
 ```bash
-node --version  # Verify >= 14.0.0
-nvm install 18
-nvm use 18
+node --version  # Verify >= 22.0.0
+nvm install 22
+nvm use 22
 npm install
 ```
 

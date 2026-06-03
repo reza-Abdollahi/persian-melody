@@ -14,7 +14,7 @@ Complete guide for setting up AWS infrastructure for the Persian melody Alexa Sk
 │          AWS Lambda Function (persian-melody-skill)          │
 │                                                              │
 │  ┌────────────────────────────────────────────────────┐    │
-│  │  Node.js Runtime (v18.x)                           │    │
+│  │  Node.js Runtime (v22.x)                           │    │
 │  │  - Handler: src/index.handler                      │    │
 │  │  - Memory: 512 MB                                  │    │
 │  │  - Timeout: 30 seconds                             │    │
@@ -325,7 +325,7 @@ ROLE_ARN=$(aws iam get-role \
 # Create function
 aws lambda create-function \
   --function-name persian-melody-skill \
-  --runtime nodejs18.x \
+  --runtime nodejs22.x \
   --handler src/index.handler \
   --role $ROLE_ARN \
   --timeout 30 \
@@ -355,7 +355,7 @@ resource "aws_lambda_function" "skill" {
   function_name       = "persian-melody-skill"
   role               = aws_iam_role.lambda_role.arn
   handler            = "src/index.handler"
-  runtime            = "nodejs18.x"
+  runtime            = "nodejs22.x"
   timeout            = 30
   memory_size        = 512
   source_code_hash   = filebase64sha256("deployment.zip")
@@ -414,7 +414,7 @@ Resources:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: persian-melody-skill
-      Runtime: nodejs18.x
+      Runtime: nodejs22.x
       Handler: src/index.handler
       Role: !Ref LambdaRoleArn
       Timeout: 30

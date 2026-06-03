@@ -16,7 +16,7 @@ Before starting, the agent must verify these are in place:
 | --- | --------------------------------- | ----------------------------- |
 | 1   | AWS CLI v2 installed              | `aws --version`               |
 | 2   | AWS credentials configured        | `aws sts get-caller-identity` |
-| 3   | Node.js >= 14 installed           | `node --version`              |
+| 3   | Node.js >= 22 installed           | `node --version`              |
 | 4   | npm installed                     | `npm --version`               |
 | 5   | Working directory is project root | `ls package.json`             |
 
@@ -277,7 +277,7 @@ ls -lh deployment.zip
 
 **What this does:** Creates the AWS Lambda function that will handle Alexa skill requests. Configuration:
 
-- **Runtime:** Node.js 18.x
+- **Runtime:** Node.js 22.x
 - **Memory:** 128 MB (minimum — cheapest for testing)
 - **Timeout:** 10 seconds (sufficient for test workloads)
 - **Handler:** `src/index.handler` (main entry point)
@@ -288,7 +288,7 @@ ROLE_ARN=$(aws iam get-role --role-name "$ROLE_NAME" --query 'Role.Arn' --output
 
 aws lambda create-function \
   --function-name "$FUNCTION_NAME" \
-  --runtime nodejs18.x \
+  --runtime nodejs22.x \
   --handler src/index.handler \
   --role "$ROLE_ARN" \
   --timeout 10 \
@@ -315,7 +315,7 @@ aws lambda wait function-updated --function-name "$FUNCTION_NAME" --region "$AWS
 
 aws lambda update-function-configuration \
   --function-name "$FUNCTION_NAME" \
-  --runtime nodejs18.x \
+  --runtime nodejs22.x \
   --handler src/index.handler \
   --role "$ROLE_ARN" \
   --timeout 10 \
