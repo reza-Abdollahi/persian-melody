@@ -9,15 +9,21 @@
             {
               "name": "songTitle",
               "type": "AMAZON.SearchQuery",
-              "samples": []
+              "samples": ["play lullaby song"]
             }
           ],
           "samples": [
             "play {songTitle}",
+            "play {songTitle} song",
+            "play {songTitle} music",
             "play song {songTitle}",
+            "play music {songTitle}",
             "play the song {songTitle}",
+            "play the {songTitle} song",
             "start {songTitle}",
-            "put on {songTitle}"
+            "put on {songTitle}",
+            "put on the {songTitle} song",
+            "put on {songTitle} song"
           ]
         },
         {
@@ -30,6 +36,8 @@
             }
           ],
           "samples": [
+            "search {keyword}",
+            "find {keyword}",
             "search for {keyword}",
             "find songs with {keyword}",
             "show songs about {keyword}",
@@ -77,6 +85,10 @@
           "samples": []
         },
         {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
           "name": "AMAZON.PauseIntent",
           "samples": []
         },
@@ -95,5 +107,37 @@
       ],
       "types": []
     }
-  }
+  },
+  "dialog": {
+    "intents": [
+      {
+        "name": "PlaySongIntent",
+        "confirmationRequired": false,
+        "prompts": {},
+        "slots": [
+          {
+            "name": "songTitle",
+            "type": "AMAZON.SearchQuery",
+            "confirmationRequired": false,
+            "elicitationRequired": true,
+            "prompts": {
+              "elicitation": "Elicit.Slot.1541617683470.1192236385343"
+            }
+          }
+        ]
+      }
+    ],
+    "delegationStrategy": "ALWAYS"
+  },
+  "prompts": [
+    {
+      "id": "Elicit.Slot.1541617683470.1192236385343",
+      "variations": [
+        {
+          "type": "PlainText",
+          "value": "Which song do you want to play?"
+        }
+      ]
+    }
+  ]
 }
