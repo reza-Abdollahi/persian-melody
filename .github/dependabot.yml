@@ -1,0 +1,41 @@
+version: 2
+updates:
+  # Runtime and dev dependencies (aws-sdk v2 is EOL/end-of-support — flagged here)
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Pacific/Auckland
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # Group low-risk bumps into a single PR to keep review noise down
+      dev-dependencies:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      aws-sdk:
+        patterns:
+          - "aws-sdk"
+          - "ask-sdk-*"
+        update-types:
+          - minor
+          - patch
+
+  # Keep GitHub Actions themselves current
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Pacific/Auckland
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci

@@ -7,9 +7,6 @@ const { SkillBuilders } = require("ask-sdk-core");
 // Configuration
 const EnvConfig = require("./config/env");
 
-// Models
-const SongCatalogEntry = require("./models/SongCatalogEntry");
-
 // Services
 const CatalogResolver = require("./services/CatalogResolver");
 const PlaybackService = require("./services/PlaybackService");

@@ -2,6 +2,7 @@
  * @fileoverview Catalog resolver for song matching
  */
 
+// eslint-disable-next-line no-unused-vars -- used only in the JSDoc type annotations below
 const SongCatalogEntry = require("../models/SongCatalogEntry");
 
 /**
@@ -117,7 +118,7 @@ class CatalogResolver {
       const catalog = await this.provider.getCatalog(locale);
       const normalized = this.normalizeSongTitle(songTitle);
 
-      const match = this.findBestMatch(catalog, songTitle, normalized, locale);
+      const match = this.findBestMatch(catalog, songTitle, normalized);
       const latencyMs = Date.now() - startTime;
 
       if (this.telemetry) {
@@ -250,11 +251,10 @@ class CatalogResolver {
    * @param {SongCatalogEntry[]} catalog - Catalog entries
    * @param {string} originalTitle - Original user input
    * @param {string} normalizedTitle - Normalized query
-   * @param {string} locale - User locale
    * @returns {SongCatalogEntry|null} Best matching entry or null
    * @private
    */
-  findBestMatch(catalog, originalTitle, normalizedTitle, locale) {
+  findBestMatch(catalog, originalTitle, normalizedTitle) {
     if (!Array.isArray(catalog) || catalog.length === 0) {
       return null;
     }

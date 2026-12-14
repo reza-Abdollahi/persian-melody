@@ -260,4 +260,8 @@ For issues, feature requests, or questions:
 
 ## License
 
-[Your License Here]
+[MIT](./LICENSE) © 2026 Reza Abdollahi
+
+This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for the full text.
+
+> **Note:** the sample catalog in this repository contains audio URLs from third-party sites, which are used only as illustrative examples. Any audio, music, or lyrics referenced from third parties remain the property of their respective owners and are **not** covered by this project's MIT License.

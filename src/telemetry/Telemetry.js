@@ -128,7 +128,7 @@ class Telemetry {
     };
 
     const counter = counterMap[outcome];
-    if (counter && this.metrics.hasOwnProperty(counter)) {
+    if (counter && Object.prototype.hasOwnProperty.call(this.metrics, counter)) {
       this.metrics[counter] += 1;
     }
   }
