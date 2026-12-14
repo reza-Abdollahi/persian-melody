@@ -5,8 +5,8 @@ A Node.js Alexa skill for playing Persian melody and lullabies from a configured
 ## Features
 
 - 🎵 **Custom Song Playback**: Request specific songs by voice and play from configured catalog
-- � **Loop / Repeat**: Say "loop on" while a song is playing to repeat it continuously; say "loop off" to stop after the current track
-- �🔒 **Secure Delivery**: HTTPS-only audio URLs with credential detection and extension validation
+- 🔁 **Loop / Repeat**: Say "loop on" while a song is playing to repeat it continuously; say "loop off" to stop after the current track
+- 🔒 **Secure Delivery**: HTTPS-only audio URLs with credential detection and extension validation
 - 🌍 **Multi-Locale**: Built-in support for English (en-US) and Persian (fa-IR)
 - 📊 **Observable**: Structured logging, metrics counters, and request tracing
 - ⚡ **Flexible Sources**: HTTP endpoints or AWS S3 catalog storage with factory pattern

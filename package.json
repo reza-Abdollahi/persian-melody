@@ -2,6 +2,16 @@
   "name": "persian-melody-alexa-skill",
   "version": "1.0.0",
   "description": "Alexa skill for playing Persian melody and lullabies from configured remote catalog",
+  "author": "Reza Abdollahi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reza-Abdollahi/persian-melody.git"
+  },
+  "bugs": {
+    "url": "https://github.com/reza-Abdollahi/persian-melody/issues"
+  },
+  "homepage": "https://github.com/reza-Abdollahi/persian-melody#readme",
   "main": "src/index.js",
   "scripts": {
     "test": "jest",

@@ -3,5 +3,19 @@ coverage/
 build/
 plans/
 .env
+.env.local
+.env.*.local
 *.log
 *.zip
+
+# OS metadata
+.DS_Store
+
+# Local test / invoke artifacts
+catalog.json
+test-event.json
+test-play-event.json
+response.json
+response-play.json
+invoke-meta.json
+invoke-play-meta.json
